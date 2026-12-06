@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tiếng Anh 3">
+  <title>Tiếng Anh 3 – Global Success (Tập 2) | Học &amp; Luyện tập</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home-btn" role="button" tabindex="0">
+        <div class="brand-badge">E3</div>
+        <div>
+          <div class="brand-title">Tiếng Anh 3 – Tập 2</div>
+          <div class="brand-sub">Global Success • Kết nối tri thức</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="pill-btn" id="header-student-btn" title="Đổi tên học sinh">👧 <span id="header-student-name">Cherry</span></button>
+        <span class="pill-btn star-pill" id="header-stars-count">0 ⭐</span>
+        <button class="pill-btn" id="header-rate-btn" title="Đổi tốc độ đọc">🐇 Đọc chuẩn</button>
+        <button class="pill-btn" id="header-sound-btn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
+        <button class="pill-btn sync-warn" id="header-sync-pill">🟡 Chưa nối Sheet</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-wrap" aria-label="Điều hướng chính">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="home">🏠 Chương trình SGK</button>
+        <button class="nav-tab" data-tab="unit11">📖 Học Unit 11: My family</button>
+        <button class="nav-tab practice-tab" data-tab="practice">🎮 Luyện tập &amp; Chấm điểm</button>
+        <button class="nav-tab results-tab" data-tab="results">📊 Kết quả học tập</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="app-main" id="app-main"></main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div class="confetti-layer" id="confetti-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sheets-sync.js"></script>
+  <script src="js/data/curriculum.js"></script>
+  <script src="js/data/unit11.js"></script>
+  <script src="js/components/home-view.js"></script>
+  <script src="js/components/lesson-view.js"></script>
+  <script src="js/components/practice-view.js"></script>
+  <script src="js/components/results-view.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

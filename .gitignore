@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.rar
+*.zip
+*.7z
+data/results_backup.json
+data/results_backup.csv
+.DS_Store
+Thumbs.db
