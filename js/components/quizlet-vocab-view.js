@@ -3,12 +3,10 @@
 
   const App = (global.English3App = global.English3App || {});
 
-  const MASTERY_STORAGE_KEY = 'tienganh3_quizlet_u11_v1';
-  const BEST_MATCH_STORAGE_KEY = 'tienganh3_quizlet_best_match_u11_v1';
-
   const state = {
+    activeUnitId: 'unit11',
     mode: 'flashcards', // 'flashcards' | 'learn' | 'write' | 'match' | 'test'
-    filter: 'all',      // 'all' | 'Gia đình' | 'Số 11–20' | 'Mở rộng' | 'starred'
+    filter: 'all',      // 'all' | unit groups | 'starred'
     deckOrder: [],
     fcIndex: 0,
     fcFlipped: false,
@@ -60,9 +58,85 @@
     listSearch: ''
   };
 
+  function getUnitDeckConfig() {
+    if (state.activeUnitId === 'unit13' && App.UNIT13) {
+      const vocab13 = App.UNIT13.vocabulary;
+      const cards13 = []
+        .concat(vocab13.rooms.map(function (v) { return Object.assign({ group: 'Phòng & Nhà' }, v); }))
+        .concat(vocab13.items.map(function (v) { return Object.assign({ group: 'Đồ vật' }, v); }))
+        .concat(vocab13.positions.map(function (v) { return Object.assign({ group: 'Vị trí & Ngữ âm' }, v); }));
+      return {
+        unitId: 'unit13',
+        unitName: 'Unit 13: My house',
+        unitShort: 'Unit 13',
+        heroBadge: '📚 QUIZLET STUDIO • UNIT 13 VOCABULARY',
+        title: 'Học từ vựng Unit 13 chuẩn Quizlet',
+        lessonLabel: 'Từ vựng Quizlet Unit 13',
+        prefix: 'u13_',
+        masteryKey: 'tienganh3_quizlet_u13_v1',
+        bestMatchKey: 'tienganh3_quizlet_best_match_u13_v1',
+        filters: [
+          { id: 'all', label: 'Tất cả (' + cards13.length + ')' },
+          { id: 'Phòng & Nhà', label: '🏠 Phòng & Nhà (' + vocab13.rooms.length + ')' },
+          { id: 'Đồ vật', label: '🪑 Đồ vật (' + vocab13.items.length + ')' },
+          { id: 'Vị trí & Ngữ âm', label: '📍 Vị trí & Âm (' + vocab13.positions.length + ')' }
+        ],
+        cards: cards13
+      };
+    }
+
+    if (state.activeUnitId === 'unit12' && App.UNIT12) {
+      const vocab = App.UNIT12.vocabulary;
+      const cards = []
+        .concat(vocab.jobs.map(function (v) { return Object.assign({ group: 'Nghề nghiệp' }, v); }))
+        .concat(vocab.extras.map(function (v) { return Object.assign({ group: 'Từ khóa' }, v); }));
+      return {
+        unitId: 'unit12',
+        unitName: 'Unit 12: Jobs',
+        unitShort: 'Unit 12',
+        heroBadge: '📚 QUIZLET STUDIO • UNIT 12 VOCABULARY',
+        title: 'Học từ vựng Unit 12 chuẩn Quizlet',
+        lessonLabel: 'Từ vựng Quizlet Unit 12',
+        prefix: 'u12_',
+        masteryKey: 'tienganh3_quizlet_u12_v1',
+        bestMatchKey: 'tienganh3_quizlet_best_match_u12_v1',
+        filters: [
+          { id: 'all', label: 'Tất cả (' + cards.length + ')' },
+          { id: 'Nghề nghiệp', label: '👩‍⚕️ Nghề nghiệp (' + vocab.jobs.length + ')' },
+          { id: 'Từ khóa', label: '✨ Từ khóa & Ngữ âm (' + vocab.extras.length + ')' }
+        ],
+        cards: cards
+      };
+    }
+
+    const vocab11 = App.UNIT11.vocabulary;
+    const cards11 = []
+      .concat(vocab11.family.map(function (v) { return Object.assign({ group: 'Gia đình' }, v); }))
+      .concat(vocab11.numbers.map(function (n) { return Object.assign({ group: 'Số 11–20', emoji: String(n.num) }, n); }))
+      .concat(vocab11.extras.map(function (v) { return Object.assign({ group: 'Mở rộng' }, v); }));
+    return {
+      unitId: 'unit11',
+      unitName: 'Unit 11: My family',
+      unitShort: 'Unit 11',
+      heroBadge: '📚 QUIZLET STUDIO • UNIT 11 VOCABULARY',
+      title: 'Học từ vựng Unit 11 chuẩn Quizlet',
+      lessonLabel: 'Từ vựng Quizlet Unit 11',
+      prefix: 'u11_',
+      masteryKey: 'tienganh3_quizlet_u11_v1',
+      bestMatchKey: 'tienganh3_quizlet_best_match_u11_v1',
+      filters: [
+        { id: 'all', label: 'Tất cả (' + cards11.length + ')' },
+        { id: 'Gia đình', label: '👨‍👩‍👧‍👦 Gia đình (' + vocab11.family.length + ')' },
+        { id: 'Số 11–20', label: '🎂 Số 11–20 (' + vocab11.numbers.length + ')' },
+        { id: 'Mở rộng', label: '✨ Mở rộng (' + vocab11.extras.length + ')' }
+      ],
+      cards: cards11
+    };
+  }
+
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(MASTERY_STORAGE_KEY);
+      const raw = localStorage.getItem(getUnitDeckConfig().masteryKey);
       return raw ? JSON.parse(raw) : { mastered: {}, starred: {} };
     } catch (e) {
       return { mastered: {}, starred: {} };
@@ -71,13 +145,13 @@
 
   function saveProgress(prog) {
     try {
-      localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(prog));
+      localStorage.setItem(getUnitDeckConfig().masteryKey, JSON.stringify(prog));
     } catch (e) {}
   }
 
   function loadBestMatchMs() {
     try {
-      const v = Number(localStorage.getItem(BEST_MATCH_STORAGE_KEY));
+      const v = Number(localStorage.getItem(getUnitDeckConfig().bestMatchKey));
       return v > 0 ? v : 0;
     } catch (e) {
       return 0;
@@ -86,26 +160,12 @@
 
   function saveBestMatchMs(ms) {
     try {
-      localStorage.setItem(BEST_MATCH_STORAGE_KEY, String(ms));
+      localStorage.setItem(getUnitDeckConfig().bestMatchKey, String(ms));
     } catch (e) {}
   }
 
   function getAllCards() {
-    const vocab = App.UNIT11.vocabulary;
-    const list = [];
-    vocab.family.forEach(function (v) {
-      list.push(Object.assign({ group: 'Gia đình' }, v));
-    });
-    vocab.numbers.forEach(function (n) {
-      list.push(Object.assign({
-        group: 'Số 11–20',
-        emoji: String(n.num)
-      }, n));
-    });
-    vocab.extras.forEach(function (v) {
-      list.push(Object.assign({ group: 'Mở rộng' }, v));
-    });
-    return list;
+    return getUnitDeckConfig().cards;
   }
 
   function getFilteredCards() {
@@ -223,12 +283,13 @@
     }).join('');
   }
 
-  function saveQuizletRecord(ctx, key, name, modeLabel, score, maxScore, durationSec, details) {
+  function saveQuizletRecord(ctx, keySuffix, name, modeLabel, score, maxScore, durationSec, details) {
+    const cfg = getUnitDeckConfig();
     return ctx.recordResult({
-      unit: 'Unit 11: My family',
-      lesson: 'Từ vựng Quizlet Unit 11',
-      activityKey: key,
-      activityName: name,
+      unit: cfg.unitName,
+      lesson: cfg.lessonLabel,
+      activityKey: cfg.prefix + keySuffix,
+      activityName: name + ' (' + cfg.unitShort + ')',
       mode: modeLabel,
       score: score,
       maxScore: maxScore,
@@ -499,7 +560,7 @@
       const masteredTotal = Object.keys(p.mastered).length;
       if (masteredTotal === totalAll) {
         ctx.launchConfetti();
-        ctx.showToast('🎉 Tuyệt vời! Bé đã thuộc hết ' + totalAll + ' từ Unit 11!');
+        ctx.showToast('🎉 Tuyệt vời! Bé đã thuộc hết ' + totalAll + ' từ ' + getUnitDeckConfig().unitShort + '!');
       }
       goNextCard();
     });
@@ -710,8 +771,8 @@
           ctx.launchConfetti();
           saveQuizletRecord(
             ctx,
-            'u11_quizlet_learn',
-            'Quizlet Learn: Từ vựng Unit 11',
+            'quizlet_learn',
+            'Quizlet Learn: Từ vựng',
             'Luyện tập',
             state.learnCorrect,
             Math.max(1, state.learnAttempts),
@@ -864,8 +925,8 @@
           ctx.launchConfetti();
           saveQuizletRecord(
             ctx,
-            'u11_quizlet_write',
-            'Quizlet Write: Chính tả Unit 11',
+            'quizlet_write',
+            'Quizlet Write: Chính tả',
             'Luyện tập',
             state.writeScore,
             state.writeList.length,
@@ -1003,8 +1064,8 @@
             ctx.launchConfetti();
             saveQuizletRecord(
               ctx,
-              'u11_quizlet_match',
-              'Quizlet Match: Ghép tốc độ Unit 11',
+              'quizlet_match',
+              'Quizlet Match: Ghép tốc độ',
               'Luyện tập',
               pts,
               10,
@@ -1038,9 +1099,10 @@
     });
     const prog = loadProgress();
 
+    const cfg = getUnitDeckConfig();
     let html = '<div class="card">';
     html += '  <div class="activity-header">';
-    html += '    <div><h3 class="activity-title">📝 Quizlet Test: Kiểm tra ' + state.testItems.length + ' câu từ vựng Unit 11</h3><div class="activity-sub">Làm xong bấm Chấm bài để xem đáp án từng câu &amp; lưu điểm!</div></div>';
+    html += '    <div><h3 class="activity-title">📝 Quizlet Test: Kiểm tra ' + state.testItems.length + ' câu từ vựng ' + cfg.unitShort + '</h3><div class="activity-sub">Làm xong bấm Chấm bài để xem đáp án từng câu &amp; lưu điểm!</div></div>';
     html += '    <div style="display:flex;gap:8px;flex-wrap:wrap;">';
     html += '      <button class="btn btn-outline btn-sm" id="qz-test-new">🔀 Đề mới</button>';
     html += '      <button class="btn btn-primary btn-sm" id="qz-test-submit">📝 Chấm bài Test</button>';
@@ -1086,7 +1148,7 @@
     // Full term list table (Quizlet Term List)
     html += '<div class="card" style="margin-top:16px;">';
     html += '  <div class="activity-header">';
-    html += '    <div><h3 class="activity-title">📖 Toàn bộ ' + all.length + ' từ vựng Unit 11 (Bảng tra cứu &amp; Nghe)</h3><div class="activity-sub">Đầy đủ hình ảnh, phiên âm, ví dụ và phát âm từng từ hoặc toàn danh sách</div></div>';
+    html += '    <div><h3 class="activity-title">📖 Toàn bộ ' + all.length + ' từ vựng ' + cfg.unitShort + ' (Bảng tra cứu &amp; Nghe)</h3><div class="activity-sub">Đầy đủ hình ảnh, phiên âm, ví dụ và phát âm từng từ hoặc toàn danh sách</div></div>';
     html += '    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">';
     html += '      <input class="text-input" style="width:185px;min-height:40px;padding:6px 12px;" id="qz-list-search" placeholder="Tìm từ / nghĩa..." value="' + ctx.escapeHtml(state.listSearch) + '">';
     html += '      <button class="btn btn-primary btn-sm" id="qz-speak-all-btn">🔊 Đọc tất cả từ</button>';
@@ -1151,8 +1213,8 @@
       }
       saveQuizletRecord(
         ctx,
-        'u11_quizlet_test',
-        'Quizlet Test: Kiểm tra từ vựng Unit 11',
+        'quizlet_test',
+        'Quizlet Test: Kiểm tra từ vựng',
         'Kiểm tra',
         sc,
         state.testItems.length,
@@ -1195,7 +1257,25 @@
   }
 
   /* ==================== MAIN SHELL ==================== */
-  function render(container, ctx) {
+  function render(container, ctx, unitId) {
+    const resolvedUnit = (unitId === 'unit11' || unitId === 'unit12' || unitId === 'unit13')
+      ? unitId
+      : ((ctx && ctx.getActiveUnitId && ctx.getActiveUnitId()) || state.activeUnitId || 'unit11');
+    if (state.activeUnitId !== resolvedUnit) {
+      clearTimers();
+      state.activeUnitId = resolvedUnit;
+      state.filter = 'all';
+      state.deckOrder = [];
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      state.learnQueue = [];
+      state.writeList = [];
+      state.matchTiles = [];
+      state.testItems = [];
+      state.listSearch = '';
+    }
+
+    const cfg = getUnitDeckConfig();
     const allCards = getAllCards();
     const prog = loadProgress();
     const masteredCount = allCards.filter(function (c) { return !!prog.mastered[c.word]; }).length;
@@ -1213,15 +1293,15 @@
       { id: 'learn', icon: '🎯', title: 'Learn', sub: 'Học thích ứng Quizlet' },
       { id: 'write', icon: '⌨️', title: 'Write & Spell', sub: 'Nghe & Viết chính tả' },
       { id: 'match', icon: '🔗', title: 'Match', sub: 'Ghép cặp tính giờ' },
-      { id: 'test', icon: '📝', title: 'Test & Bảng từ', sub: 'Kiểm tra + 18 từ' }
+      { id: 'test', icon: '📝', title: 'Test & Bảng từ', sub: 'Kiểm tra + ' + allCards.length + ' từ' }
     ];
 
     let html = '<div class="qz-shell">';
     html += '<section class="card qz-hero">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">';
     html += '    <div>';
-    html += '      <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">📚 QUIZLET STUDIO • UNIT 11 VOCABULARY</span>';
-    html += '      <h3 style="margin:6px 0 2px;font-size:24px;font-weight:900;">Học từ vựng Unit 11 chuẩn Quizlet</h3>';
+    html += '      <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">' + cfg.heroBadge + '</span>';
+    html += '      <h3 style="margin:6px 0 2px;font-size:24px;font-weight:900;">' + cfg.title + '</h3>';
     html += '      <div style="font-size:14px;opacity:0.94;font-weight:700;">Hình ảnh trực quan • Phát âm chuẩn &amp; Chậm • Câu ví dụ minh họa • 5 chế độ luyện ghi nhớ</div>';
     html += '    </div>';
     html += '    <div style="min-width:210px;background:rgba(255,255,255,0.16);padding:10px 14px;border-radius:14px;">';
@@ -1234,13 +1314,7 @@
     // Filter pills
     html += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">';
     html += '  <div style="display:flex;flex-wrap:wrap;gap:6px;">';
-    [
-      { id: 'all', label: 'Tất cả (' + allCards.length + ')' },
-      { id: 'Gia đình', label: '👨‍👩‍👧‍👦 Gia đình (4)' },
-      { id: 'Số 11–20', label: '🎂 Số 11–20 (10)' },
-      { id: 'Mở rộng', label: '✨ Mở rộng (4)' },
-      { id: 'starred', label: '⭐ Cần ôn (' + starredCount + ')' }
-    ].forEach(function (f) {
+    cfg.filters.concat([{ id: 'starred', label: '⭐ Cần ôn (' + starredCount + ')' }]).forEach(function (f) {
       html += '<button class="btn btn-sm ' + (state.filter === f.id ? 'btn-primary' : 'btn-outline') + '" data-qz-filter="' + f.id + '">' + f.label + '</button>';
     });
     html += '  </div>';

@@ -1762,79 +1762,19 @@
     });
   }
 
-  /* ================= FLASHCARDS ================= */
+  /* ================= FLASHCARDS (QUIZLET STUDIO) ================= */
   function renderFlashcards(container, ctx) {
-    const vocab = getUnit().vocabulary;
-    const allCards = [].concat(
-      vocab.jobs.map(function (v) { return { cat: 'jobs', word: v.word, ipa: v.ipa, vn: v.meaning, emoji: v.emoji, img: v.img, ex: v.example }; }),
-      vocab.extras.map(function (v) { return { cat: 'extras', word: v.word, ipa: v.ipa, vn: v.meaning, emoji: v.emoji, img: null, ex: v.example }; })
-    );
-
-    const shown = allCards.filter(function (c) {
-      return state.flashFilter === 'all' || c.cat === state.flashFilter;
-    });
-
-    let html = '<section class="activity-card">';
-    html += '  <div class="activity-header">';
-    html += '    <div><h3 class="activity-title">🗂️ Thẻ từ vựng Unit 12: Jobs</h3><div class="activity-sub">Chạm vào thẻ để lật xem nghĩa tiếng Việt &amp; nghe phát âm chuẩn!</div></div>';
-    html += '    <button class="btn btn-green btn-sm" id="u12-fc-done">✅ Đã ôn xong từ vựng (+3 ⭐)</button>';
-    html += '  </div>';
-    html += '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">';
-    html += '    <button class="btn btn-sm ' + (state.flashFilter === 'all' ? 'btn-primary' : 'btn-outline') + '" data-u12-ff="all">Tất cả (' + allCards.length + ' thẻ)</button>';
-    html += '    <button class="btn btn-sm ' + (state.flashFilter === 'jobs' ? 'btn-primary' : 'btn-outline') + '" data-u12-ff="jobs">Nghề nghiệp (8 từ)</button>';
-    html += '    <button class="btn btn-sm ' + (state.flashFilter === 'extras' ? 'btn-primary' : 'btn-outline') + '" data-u12-ff="extras">Từ khóa &amp; Ngữ âm (4 từ)</button>';
-    html += '  </div>';
-
-    html += '  <div class="flash-grid">';
-    shown.forEach(function (c) {
-      const flipped = !!state.flashFlipped[c.word];
-      html += '<div class="flashcard ' + (flipped ? 'flipped' : '') + '" data-u12-fc="' + c.word + '">';
-      if (!flipped) {
-        if (c.img) html += '<img src="' + c.img + '" alt="' + c.word + '" style="height:68px;object-fit:contain;border-radius:8px;">';
-        else html += '<div style="font-size:38px;">' + c.emoji + '</div>';
-        html += '<div class="flash-word">' + c.word + '</div>';
-        html += '<div class="flash-ipa">' + c.ipa + '</div>';
-      } else {
-        html += '<div class="flash-vn">' + c.vn + '</div>';
-        html += '<div style="font-size:13px;font-weight:700;color:#475569;">' + ctx.escapeHtml(c.ex) + '</div>';
-      }
-      html += '    <button class="speak-btn" style="margin-top:auto;" data-u12-fc-spk="' + c.word + '">🔊</button>';
-      html += '  </div>';
-    });
-    html += '  </div>';
-    html += '</section>';
-
-    container.innerHTML = html;
-
-    container.querySelectorAll('[data-u12-ff]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.flashFilter = b.getAttribute('data-u12-ff');
-        renderFlashcards(container, ctx);
-      });
-    });
-
-    container.querySelectorAll('[data-u12-fc]').forEach(function (card) {
-      card.addEventListener('click', function (e) {
-        if (e.target.closest('[data-u12-fc-spk]')) return;
-        const w = card.getAttribute('data-u12-fc');
-        state.flashFlipped[w] = !state.flashFlipped[w];
-        App.Audio.speak(w);
-        renderFlashcards(container, ctx);
-      });
-    });
-
-    container.querySelectorAll('[data-u12-fc-spk]').forEach(function (b) {
-      b.addEventListener('click', function () { App.Audio.speak(b.getAttribute('data-u12-fc-spk')); });
-    });
-
-    container.querySelector('#u12-fc-done').addEventListener('click', function () {
-      App.Audio.playSuccess();
-      ctx.launchConfetti();
-      saveU12(ctx, 'Lesson 1', 'u12_flashcards', 'Thẻ từ vựng Unit 12: Jobs', 'Học', 1, 1, 'Ôn 12 từ vựng nghề nghiệp');
-    });
+    if (App.QuizletVocabView) {
+      App.QuizletVocabView.render(container, ctx, 'unit12');
+    }
   }
 
   function render(container, ctx, switcherHtml) {
+    const reqSub = ctx && ctx.consumePendingSubtab && ctx.consumePendingSubtab();
+    if (reqSub) {
+      state.subtab = reqSub;
+    }
+
     const unit = getUnit();
     const lessons = unit.lessons;
 
@@ -1848,6 +1788,7 @@
     html += '    </div>';
     html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;">';
     html += '      <button class="btn btn-white btn-sm" id="u12-toggle-vn-btn">' + (state.showVn ? '🇻🇳 Đang hiện tiếng Việt' : '🇬🇧 Đang ẩn tiếng Việt') + '</button>';
+    html += '      <button class="btn btn-soft btn-sm" id="u12-go-quizlet-btn">📚 Quizlet Từ vựng</button>';
     html += '      <button class="btn btn-orange btn-sm" id="u12-go-practice-btn">🎮 Luyện tập Unit 12</button>';
     html += '    </div>';
     html += '  </div>';
@@ -1859,7 +1800,7 @@
       html += '<button class="subtab ' + (state.subtab === ls.id ? 'active' : '') + '" data-u12-subtab="' + ls.id + '">' + icons[i] + ' ' + ls.title + ' (' + ls.pages + ')</button>';
     });
     html += '<button class="subtab ' + (state.subtab === 'workbook' ? 'active' : '') + '" data-u12-subtab="workbook">📓 Sách Bài Tập (SBT Tr. 56–59)</button>';
-    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-u12-subtab="flashcards">🗂️ Thẻ từ vựng Nghề nghiệp</button>';
+    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-u12-subtab="flashcards">📚 Quizlet Từ vựng (12 từ)</button>';
     html += '</div>';
 
     html += '<div id="u12-lesson-body"></div>';
@@ -1868,6 +1809,9 @@
     container.querySelectorAll('[data-switch-unit]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         App.Audio.playClick();
+        if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+          App.QuizletVocabView.stopTimers();
+        }
         if (ctx.setActiveUnitId) ctx.setActiveUnitId(btn.getAttribute('data-switch-unit'), true);
       });
     });
@@ -1875,6 +1819,13 @@
     container.querySelector('#u12-toggle-vn-btn').addEventListener('click', function () {
       App.Audio.playClick();
       state.showVn = !state.showVn;
+      render(container, ctx, switcherHtml);
+    });
+
+    container.querySelector('#u12-go-quizlet-btn').addEventListener('click', function () {
+      App.Audio.playClick();
+      App.Audio.stopSpeaking();
+      state.subtab = 'flashcards';
       render(container, ctx, switcherHtml);
     });
 
@@ -1887,6 +1838,9 @@
       btn.addEventListener('click', function () {
         App.Audio.playClick();
         App.Audio.stopSpeaking();
+        if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+          App.QuizletVocabView.stopTimers();
+        }
         state.subtab = btn.getAttribute('data-u12-subtab');
         render(container, ctx, switcherHtml);
       });

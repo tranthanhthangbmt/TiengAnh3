@@ -33,35 +33,41 @@
 
     const u11Prog = calcUnitProgress(records, 'Unit 11');
     const u12Prog = calcUnitProgress(records, 'Unit 12');
+    const u13Prog = calcUnitProgress(records, 'Unit 13');
 
     let html = '';
     html += '<section class="card hero-banner">';
     html += '  <div>';
-    html += '    <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:8px;">📚 ' + curriculum.series + ' • Đã có Unit 11 &amp; Unit 12</span>';
+    html += '    <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:8px;">📚 ' + curriculum.series + ' • Đã có Unit 11, 12 &amp; 13</span>';
     html += '    <h1>Chào ' + ctx.escapeHtml(studentName) + '! Cùng học Tiếng Anh 3 Tập 2 nhé!</h1>';
-    html += '    <p>Bài học sinh động bám sát từng trang Sách Giáo Khoa &amp; Sách Bài Tập, có Audio chuẩn, trò chơi luyện tập chấm điểm ngay và tự động lưu lên Google Sheets cho bố mẹ theo dõi.</p>';
+    html += '    <p>Bài học sinh động bám sát từng trang Sách Giáo Khoa &amp; Sách Bài Tập, có Audio chuẩn, Quizlet từ vựng, trò chơi chấm điểm ngay và tự động lưu lên Google Sheets.</p>';
     html += '    <div class="hero-actions">';
-    html += '      <button class="btn btn-white" data-nav-tab="lesson" data-nav-unit="unit12">🆕 Học ngay Unit 12: Jobs</button>';
-    html += '      <button class="btn btn-soft" data-nav-tab="lesson" data-nav-unit="unit11">📖 Ôn Unit 11: My family</button>';
-    html += '      <button class="btn btn-orange" data-nav-tab="practice" data-nav-unit="unit12">🎮 Luyện tập Unit 12</button>';
+    html += '      <button class="btn btn-white" data-nav-tab="lesson" data-nav-unit="unit13">🆕 Học ngay Unit 13: My house</button>';
+    html += '      <button class="btn btn-soft" data-nav-tab="lesson" data-nav-unit="unit13" data-nav-subtab="flashcards">📚 Quizlet Unit 13</button>';
+    html += '      <button class="btn btn-orange" data-nav-tab="practice" data-nav-unit="unit13">🎮 Luyện tập Unit 13</button>';
     html += '    </div>';
     html += '  </div>';
     html += '  <div class="hero-art">';
-    html += '    <img src="assets/unit12/l3_act6_project.png" alt="Unit 12 Jobs">';
+    html += '    <img src="assets/unit13/l1_act3_house.png" alt="Unit 13 My house">';
     html += '  </div>';
     html += '</section>';
 
     html += '<section class="card" style="background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a;">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">';
-    html += '    <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">';
+    html += '    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">';
     html += '      <div>';
-    html += '        <div style="font-weight:900;font-size:16px;color:#92400e;">🌟 Unit 11: My family</div>';
-    html += '        <div style="font-size:14px;color:#78350f;font-weight:700;">Hoàn thành <strong>' + u11Prog.completedCount + '</strong> hoạt động • <strong>' + u11Prog.stars + ' ⭐</strong></div>';
+    html += '        <div style="font-weight:900;font-size:15px;color:#92400e;">🌟 Unit 11: My family</div>';
+    html += '        <div style="font-size:13px;color:#78350f;font-weight:700;"><strong>' + u11Prog.completedCount + '</strong> hoạt động • <strong>' + u11Prog.stars + ' ⭐</strong></div>';
     html += '      </div>';
-    html += '      <div style="width:2px;height:36px;background:#fde68a;" class="hide-sm"></div>';
+    html += '      <div style="width:2px;height:34px;background:#fde68a;" class="hide-sm"></div>';
     html += '      <div>';
-    html += '        <div style="font-weight:900;font-size:16px;color:#0369a1;">💼 Unit 12: Jobs <span class="badge badge-green" style="font-size:11px;">Mới</span></div>';
-    html += '        <div style="font-size:14px;color:#0c4a6e;font-weight:700;">Hoàn thành <strong>' + u12Prog.completedCount + '</strong> hoạt động • <strong>' + u12Prog.stars + ' ⭐</strong></div>';
+    html += '        <div style="font-weight:900;font-size:15px;color:#0369a1;">💼 Unit 12: Jobs</div>';
+    html += '        <div style="font-size:13px;color:#0c4a6e;font-weight:700;"><strong>' + u12Prog.completedCount + '</strong> hoạt động • <strong>' + u12Prog.stars + ' ⭐</strong></div>';
+    html += '      </div>';
+    html += '      <div style="width:2px;height:34px;background:#fde68a;" class="hide-sm"></div>';
+    html += '      <div>';
+    html += '        <div style="font-weight:900;font-size:15px;color:#059669;">🏠 Unit 13: My house <span class="badge badge-green" style="font-size:11px;">Mới</span></div>';
+    html += '        <div style="font-size:13px;color:#065f46;font-weight:700;"><strong>' + u13Prog.completedCount + '</strong> hoạt động • <strong>' + u13Prog.stars + ' ⭐</strong></div>';
     html += '      </div>';
     html += '    </div>';
     html += '    <div style="display:flex;gap:10px;flex-wrap:wrap;">';
@@ -107,9 +113,7 @@
         html += '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">';
         if (u.available) {
           html += '    <button class="btn btn-primary" style="flex:1;" data-nav-tab="lesson" data-nav-unit="' + u.id + '">📖 Vào học ngay</button>';
-          if (u.id === 'unit11') {
-            html += '    <button class="btn btn-soft" style="flex:1;" data-nav-tab="lesson" data-nav-unit="unit11" data-nav-subtab="flashcards">📚 Từ vựng Quizlet</button>';
-          }
+          html += '    <button class="btn btn-soft" style="flex:1;" data-nav-tab="lesson" data-nav-unit="' + u.id + '" data-nav-subtab="flashcards">📚 Từ vựng Quizlet</button>';
           html += '    <button class="btn btn-orange" style="flex:1;" data-nav-tab="practice" data-nav-unit="' + u.id + '">🎮 Luyện tập</button>';
         } else {
           html += '    <button class="btn btn-outline btn-sm" style="width:100%;" disabled>Nội dung đang chờ bổ sung</button>';

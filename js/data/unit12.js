@@ -10,20 +10,140 @@
     vnSubtitle: 'Nghề nghiệp (SGK Tr. 12–17 & SBT Tr. 56–59)',
     vocabulary: {
       jobs: [
-        { word: 'doctor', ipa: '/ˈdɒktə/', meaning: 'bác sĩ', emoji: '👩‍⚕️', img: 'assets/unit12/l1_act2_doctor.png', example: "She's a doctor." },
-        { word: 'driver', ipa: '/ˈdraɪvə/', meaning: 'tài xế / lái xe', emoji: '🚕', img: 'assets/unit12/l1_act2_driver.png', example: "He's a driver." },
-        { word: 'teacher', ipa: '/ˈtiːtʃə/', meaning: 'giáo viên', emoji: '👩‍🏫', img: 'assets/unit12/l1_act2_teacher.png', example: "She's a teacher." },
-        { word: 'worker', ipa: '/ˈwɜːkə/', meaning: 'công nhân', emoji: '👷', img: 'assets/unit12/l1_act2_worker.png', example: "He's a worker." },
-        { word: 'cook', ipa: '/kʊk/', meaning: 'đầu bếp', emoji: '👨‍🍳', img: 'assets/unit12/l2_act2_cook.png', example: "He's a cook." },
-        { word: 'farmer', ipa: '/ˈfɑːmə/', meaning: 'người nông dân', emoji: '👩‍🌾', img: 'assets/unit12/l2_act2_farmer.png', example: "He's a farmer." },
-        { word: 'singer', ipa: '/ˈsɪŋə/', meaning: 'ca sĩ', emoji: '🎤', img: 'assets/unit12/l2_act2_singer.png', example: "She's a singer." },
-        { word: 'nurse', ipa: '/nɜːs/', meaning: 'y tá', emoji: '🩺', img: 'assets/unit12/l2_act2_nurse.png', example: "She's a nurse." }
+        {
+          word: 'doctor',
+          ipa: '/ˈdɒktə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'bác sĩ',
+          emoji: '👩‍⚕️',
+          img: 'assets/unit12/l1_act2_doctor.png',
+          example: "What's her job? – She's a doctor.",
+          exampleVn: 'Nghề của bà/cô ấy là gì? – Bà/cô ấy là bác sĩ.',
+          tip: 'Mẹo nhớ: Từ này kết thúc bằng đuôi "-or" (doc-tor), đừng viết nhầm thành "-er" nhé!'
+        },
+        {
+          word: 'driver',
+          ipa: '/ˈdraɪvə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'tài xế / người lái xe',
+          emoji: '🚕',
+          img: 'assets/unit12/l1_act2_driver.png',
+          example: "What's his job? – He's a driver.",
+          exampleVn: 'Nghề của chú ấy là gì? – Chú ấy là tài xế.',
+          tip: 'Mẹo nhớ: "drive" (lái xe) + "r" = driver (người lái xe).'
+        },
+        {
+          word: 'teacher',
+          ipa: '/ˈtiːtʃə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'giáo viên',
+          emoji: '👩‍🏫',
+          img: 'assets/unit12/l1_act2_teacher.png',
+          example: 'My mother is a teacher.',
+          exampleVn: 'Mẹ của mình là giáo viên.',
+          tip: 'Mẹo nhớ: "teach" (dạy học) + "-er" = teacher (người dạy học / giáo viên).'
+        },
+        {
+          word: 'worker',
+          ipa: '/ˈwɜːkə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'công nhân',
+          emoji: '👷',
+          img: 'assets/unit12/l1_act2_worker.png',
+          example: 'Is she a worker? – Yes, she is.',
+          exampleVn: 'Cô ấy có phải là công nhân không? – Đúng rồi.',
+          tip: 'Mẹo nhớ: "work" (làm việc) + "-er" = worker (công nhân).'
+        },
+        {
+          word: 'cook',
+          ipa: '/kʊk/',
+          partOfSpeech: 'danh từ',
+          meaning: 'đầu bếp',
+          emoji: '👨‍🍳',
+          img: 'assets/unit12/l2_act2_cook.png',
+          example: 'Is he a cook? – Yes, he is.',
+          exampleVn: 'Chú ấy là đầu bếp phải không? – Đúng vậy.',
+          tip: 'Đặc biệt chú ý: Đầu bếp là "cook", KHÔNG thêm "-er" (vì "cooker" nghĩa là cái nồi cơm điện đó!).'
+        },
+        {
+          word: 'farmer',
+          ipa: '/ˈfɑːmə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'người nông dân',
+          emoji: '👩‍🌾',
+          img: 'assets/unit12/l2_act2_farmer.png',
+          example: "My father is a farmer.",
+          exampleVn: 'Bố của mình là nông dân.',
+          tip: 'Mẹo nhớ: "farm" (nông trại) + "-er" = farmer (nông dân).'
+        },
+        {
+          word: 'singer',
+          ipa: '/ˈsɪŋə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'ca sĩ',
+          emoji: '🎤',
+          img: 'assets/unit12/l2_act2_singer.png',
+          example: "Is she a cook? – No, she isn't. She's a singer.",
+          exampleVn: 'Cô ấy là đầu bếp à? – Không, cô ấy là ca sĩ.',
+          tip: 'Mẹo nhớ: "sing" (hát) + "-er" = singer (ca sĩ).'
+        },
+        {
+          word: 'nurse',
+          ipa: '/nɜːs/',
+          partOfSpeech: 'danh từ',
+          meaning: 'y tá',
+          emoji: '🩺',
+          img: 'assets/unit12/l2_act2_nurse.png',
+          example: "Is he a doctor? – No, he isn't. He's a nurse.",
+          exampleVn: 'Chú ấy là bác sĩ à? – Không phải, chú ấy là y tá.',
+          tip: 'Cẩn thận chính tả: Viết là n-u-r-s-e (có âm "ur" và chữ "e" ở cuối).'
+        }
       ],
       extras: [
-        { word: 'job', ipa: '/dʒɒb/', meaning: 'công việc, nghề nghiệp', emoji: '💼', example: "What's her job?" },
-        { word: 'pupil', ipa: '/ˈpjuːpl/', meaning: 'học sinh', emoji: '🎒', example: "I'm a pupil." },
-        { word: 'mother', ipa: '/ˈmʌðə/', meaning: 'mẹ (chứa âm er)', emoji: '👩', example: 'My mother is a teacher.' },
-        { word: 'father', ipa: '/ˈfɑːðə/', meaning: 'bố (chứa âm er)', emoji: '👨', example: 'My father is a doctor.' }
+        {
+          word: 'job',
+          ipa: '/dʒɒb/',
+          partOfSpeech: 'danh từ',
+          meaning: 'công việc, nghề nghiệp',
+          emoji: '💼',
+          img: 'assets/unit12/l3_act6_project.png',
+          example: "What's her job? – She's a doctor.",
+          exampleVn: 'Nghề nghiệp của cô ấy là gì? – Cô ấy là bác sĩ.',
+          tip: 'Từ khóa hỏi nghề nghiệp: "What\'s his / her job?" (Số nhiều là jobs).'
+        },
+        {
+          word: 'pupil',
+          ipa: '/ˈpjuːpl/',
+          partOfSpeech: 'danh từ',
+          meaning: 'học sinh',
+          emoji: '🎒',
+          img: 'assets/unit12/l3_act4_minh.png',
+          example: 'My sister is a pupil. I am a pupil, too.',
+          exampleVn: 'Em gái mình là học sinh. Mình cũng là học sinh.',
+          tip: 'Đọc là /ˈpjuːpl/ ("piu-pồ"), trong SGK dùng với nghĩa học sinh tiểu học.'
+        },
+        {
+          word: 'mother',
+          ipa: '/ˈmʌðə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'mẹ (luyện âm -er)',
+          emoji: '👩',
+          img: 'assets/unit12/l1_act1_a.png',
+          example: 'My mother is a teacher.',
+          exampleVn: 'Mẹ của mình là giáo viên.',
+          tip: 'Trong Lesson 3 Unit 12, từ "mother" giúp luyện phát âm vần cuối "-er" (/ə/).'
+        },
+        {
+          word: 'father',
+          ipa: '/ˈfɑːðə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'bố (luyện âm -er)',
+          emoji: '👨',
+          img: 'assets/unit12/l1_act1_b.png',
+          example: 'My father is a doctor.',
+          exampleVn: 'Bố của mình là bác sĩ.',
+          tip: 'Trong Lesson 3 Unit 12, "father" dùng kèm câu "That\'s my father. My father is a farmer."'
+        }
       ]
     },
 

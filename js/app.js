@@ -8,9 +8,9 @@
     activeUnitId: (function () {
       try {
         const saved = localStorage.getItem('tienganh3_active_unit_v1');
-        return saved === 'unit11' || saved === 'unit12' ? saved : 'unit12';
+        return saved === 'unit11' || saved === 'unit12' || saved === 'unit13' ? saved : 'unit13';
       } catch (e) {
-        return 'unit12';
+        return 'unit13';
       }
     })(),
     records: App.Sync.getLocalResults(),
@@ -24,7 +24,7 @@
   };
 
   function setActiveUnitId(unitId, shouldRerender) {
-    if (unitId !== 'unit11' && unitId !== 'unit12') return;
+    if (unitId !== 'unit11' && unitId !== 'unit12' && unitId !== 'unit13') return;
     appState.activeUnitId = unitId;
     try {
       localStorage.setItem('tienganh3_active_unit_v1', unitId);
@@ -40,9 +40,10 @@
   function updateUnitNavLabel() {
     const labelMap = {
       unit11: { full: '📖 Học Unit 11: My family', short: 'Unit 11' },
-      unit12: { full: '📖 Học Unit 12: Jobs', short: 'Unit 12' }
+      unit12: { full: '📖 Học Unit 12: Jobs', short: 'Unit 12' },
+      unit13: { full: '📖 Học Unit 13: My house', short: 'Unit 13' }
     };
-    const info = labelMap[appState.activeUnitId] || labelMap.unit12;
+    const info = labelMap[appState.activeUnitId] || labelMap.unit13;
     const mainBtn = document.querySelector('#nav-tab-lesson');
     if (mainBtn) mainBtn.textContent = info.full;
     const compactBtn = document.querySelector('#compact-nav-lesson');
@@ -53,21 +54,40 @@
     }
   }
 
+  let lastCollapseToggleAt = 0;
+
   function applyHeaderCollapse() {
     const collapsed = Boolean(appState.headerCollapsed);
+    document.documentElement.classList.toggle('header-collapsed', collapsed);
     document.body.classList.toggle('header-collapsed', collapsed);
+    const hdrEl = document.querySelector('#app-header');
+    const compactEl = document.querySelector('#compact-topbar');
+    const collapseBtn = document.querySelector('#header-collapse-btn');
+    const expandBtn = document.querySelector('#header-expand-btn');
+    if (hdrEl) hdrEl.style.display = collapsed ? 'none' : '';
+    if (compactEl) compactEl.style.display = collapsed ? 'block' : 'none';
+    if (collapseBtn) collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    if (expandBtn) expandBtn.setAttribute('aria-expanded', collapsed ? 'true' : 'false');
     const memToggle = document.querySelector('#mem-toggle-hdr-btn');
     if (memToggle) {
       memToggle.textContent = collapsed ? '▼ Hiện tiêu đề' : '▲ Thu gọn khung';
     }
   }
 
-  function toggleHeaderCollapsed(forceVal) {
+  function toggleHeaderCollapsed(forceVal, fromTap) {
+    const now = Date.now();
+    if (fromTap && now - lastCollapseToggleAt < 450) {
+      return;
+    }
+    lastCollapseToggleAt = now;
     appState.headerCollapsed = typeof forceVal === 'boolean' ? forceVal : !appState.headerCollapsed;
     try {
       localStorage.setItem('tienganh3_header_collapsed_v1', appState.headerCollapsed ? '1' : '0');
     } catch (e) {}
     applyHeaderCollapse();
+    try {
+      App.Audio.playClick();
+    } catch (e) {}
   }
 
   function escapeHtml(str) {
@@ -274,10 +294,10 @@
     }
     appState.pendingSubtab = subtabId || null;
     let targetTab = tabId;
-    if (tabId === 'unit11' || tabId === 'unit12') {
+    if (tabId === 'unit11' || tabId === 'unit12' || tabId === 'unit13') {
       setActiveUnitId(tabId, false);
       targetTab = 'lesson';
-    } else if (unitId === 'unit11' || unitId === 'unit12') {
+    } else if (unitId === 'unit11' || unitId === 'unit12' || unitId === 'unit13') {
       setActiveUnitId(unitId, false);
     }
     appState.tab = targetTab;
@@ -315,7 +335,7 @@
 
     if (appState.tab === 'home') {
       App.HomeView.render(main, ctx);
-    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12') {
+    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12' || appState.tab === 'unit13') {
       App.LessonView.render(main, ctx);
     } else if (appState.tab === 'practice') {
       App.PracticeView.render(main, ctx);
@@ -347,14 +367,38 @@
       });
     });
 
-    document.querySelector('#header-collapse-btn').addEventListener('click', function () {
-      App.Audio.playClick();
-      toggleHeaderCollapsed(true);
-    });
+    // Delegated touch + click for header collapse/expand so iPadOS Safari responds reliably on first tap
+    let touchTrack = null;
+    document.addEventListener('touchstart', function (e) {
+      const target = e.target && e.target.closest ? e.target.closest('#header-collapse-btn, #header-expand-btn') : null;
+      if (!target || !e.touches || !e.touches.length) {
+        touchTrack = null;
+        return;
+      }
+      touchTrack = {
+        id: target.id,
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY
+      };
+    }, { passive: true });
 
-    document.querySelector('#header-expand-btn').addEventListener('click', function () {
-      App.Audio.playClick();
-      toggleHeaderCollapsed(false);
+    document.addEventListener('touchend', function (e) {
+      if (!touchTrack) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      const dx = t ? Math.abs(t.clientX - touchTrack.x) : 0;
+      const dy = t ? Math.abs(t.clientY - touchTrack.y) : 0;
+      const id = touchTrack.id;
+      touchTrack = null;
+      if (dx < 16 && dy < 16) {
+        if (e.cancelable) e.preventDefault();
+        toggleHeaderCollapsed(id === 'header-collapse-btn', true);
+      }
+    }, { passive: false });
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('#header-collapse-btn, #header-expand-btn') : null;
+      if (!btn) return;
+      toggleHeaderCollapsed(btn.id === 'header-collapse-btn', true);
     });
 
     document.querySelector('#compact-sound-btn').addEventListener('click', function () {

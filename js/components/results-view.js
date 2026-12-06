@@ -142,7 +142,17 @@
       { label: 'Lesson 2 (Is he / she ...?)', match: 'Lesson 2', color: '#f97316' },
       { label: 'Lesson 3 (er/or, Đọc & Dự án)', match: 'Lesson 3', color: '#8b5cf6' },
       { label: 'Sách Bài Tập (SBT Unit 12)', match: 'Sách Bài Tập Unit 12', color: '#ec4899' },
+      { label: 'Quizlet Từ vựng Unit 12', match: 'Từ vựng Quizlet Unit 12', color: '#6366f1' },
       { label: 'Luyện tập & Kiểm tra Unit 12', match: ['Luyện tập Unit 12', 'Kiểm tra Unit 12'], color: '#10b981' }
+    ]);
+
+    const u13Stats = computeUnitStats('Unit 13', [
+      { label: "Lesson 1 (Where's the ...?)", match: 'Lesson 1', color: '#0ea5e9' },
+      { label: 'Lesson 2 (Where are the ...?)', match: 'Lesson 2', color: '#f97316' },
+      { label: 'Lesson 3 (ou/ow, Đọc viết & Dự án)', match: 'Lesson 3', color: '#8b5cf6' },
+      { label: 'Sách Bài Tập (SBT Unit 13)', match: 'Sách Bài Tập Unit 13', color: '#ec4899' },
+      { label: 'Quizlet Từ vựng Unit 13', match: 'Từ vựng Quizlet Unit 13', color: '#6366f1' },
+      { label: 'Luyện tập & Kiểm tra Unit 13', match: ['Luyện tập Unit 13', 'Kiểm tra Unit 13'], color: '#10b981' }
     ]);
 
     const filtered = records.filter(function (r) {
@@ -219,6 +229,7 @@
       return sHtml;
     }
 
+    html += renderMasterySection('🏠 Mức độ nắm vững Unit 13: My house', u13Stats);
     html += renderMasterySection('💼 Mức độ nắm vững Unit 12: Jobs', u12Stats);
     html += renderMasterySection('📈 Mức độ nắm vững Unit 11: My family', u11Stats);
 
@@ -229,6 +240,7 @@
     html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">';
     html += '      <select class="text-input" style="width:auto;min-height:40px;padding:6px 10px;font-size:14px;" id="res-filter-unit">';
     html += '        <option value="ALL"' + (state.filterUnit === 'ALL' ? ' selected' : '') + '>Tất cả Unit</option>';
+    html += '        <option value="Unit 13"' + (state.filterUnit === 'Unit 13' ? ' selected' : '') + '>Unit 13: My house</option>';
     html += '        <option value="Unit 12"' + (state.filterUnit === 'Unit 12' ? ' selected' : '') + '>Unit 12: Jobs</option>';
     html += '        <option value="Unit 11"' + (state.filterUnit === 'Unit 11' ? ' selected' : '') + '>Unit 11: My family</option>';
     html += '      </select>';

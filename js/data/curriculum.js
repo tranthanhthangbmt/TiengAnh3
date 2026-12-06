@@ -52,9 +52,15 @@
             title: 'My house',
             vnTitle: 'Ngôi nhà của tôi',
             page: 18,
-            available: false,
-            structures: ["Where's the ...? – It's here / there.", 'Where are the ...?'],
-            vocabPreview: ['bathroom', 'bedroom', 'kitchen', 'living room', 'chair', 'lamp', 'table']
+            available: true,
+            coverImg: 'assets/unit13/l1_act3_house.png',
+            competences: [
+              "Hỏi và trả lời về vị trí các phòng trong nhà (Where's the ...? – It's here / there.)",
+              "Hỏi và trả lời về vị trí đồ vật số nhiều trong nhà (Where are the ...? – They're in / on ...)"
+            ],
+            structures: ["Where's the ...? – It's here / there.", 'Where are the ...? – They\'re ...'],
+            vocabPreview: ['living room', 'bedroom', 'kitchen', 'bathroom', 'house', 'chair', 'lamp', 'table', 'here', 'there'],
+            phonics: ['ou (house)', 'ow (brown)']
           },
           {
             id: 'unit14',

@@ -119,7 +119,8 @@
     html += '  <span style="font-weight:800;color:#0369a1;font-size:14px;">📚 Đang học bài:</span>';
     html += '  <div class="unit-switcher-pills">';
     html += '    <button class="unit-switch-btn ' + (activeId === 'unit11' ? 'active' : '') + '" data-switch-unit="unit11">📖 Unit 11: My family</button>';
-    html += '    <button class="unit-switch-btn ' + (activeId === 'unit12' ? 'active' : '') + '" data-switch-unit="unit12">💼 Unit 12: Jobs <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit12' ? 'active' : '') + '" data-switch-unit="unit12">💼 Unit 12: Jobs</button>';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit13' ? 'active' : '') + '" data-switch-unit="unit13">🏠 Unit 13: My house <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
     html += '  </div>';
     html += '</div>';
     return html;
@@ -132,6 +133,13 @@
         App.QuizletVocabView.stopTimers();
       }
       App.Unit12LessonView.render(container, ctx, renderUnitSwitcherBar(ctx));
+      return;
+    }
+    if (activeId === 'unit13' && App.Unit13LessonView) {
+      if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+        App.QuizletVocabView.stopTimers();
+      }
+      App.Unit13LessonView.render(container, ctx, renderUnitSwitcherBar(ctx));
       return;
     }
 

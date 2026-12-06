@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261206e">
 </head>
 <body>
   <header class="app-header" id="app-header">
@@ -24,21 +24,21 @@
       </div>
 
       <div class="header-controls">
-        <button class="pill-btn" id="header-student-btn" title="Đổi tên học sinh">👧 <span id="header-student-name">Cherry</span></button>
+        <button type="button" class="pill-btn" id="header-student-btn" title="Đổi tên học sinh">👧 <span id="header-student-name">Cherry</span></button>
         <span class="pill-btn star-pill" id="header-stars-count">0 ⭐</span>
-        <button class="pill-btn" id="header-rate-btn" title="Đổi tốc độ đọc">🐇 Đọc chuẩn</button>
-        <button class="pill-btn" id="header-sound-btn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
-        <button class="pill-btn sync-warn" id="header-sync-pill">🟡 Chưa nối Sheet</button>
-        <button class="pill-btn collapse-toggle-btn" id="header-collapse-btn" title="Thu gọn thanh tiêu đề để mở rộng không gian học">▲ Thu gọn</button>
+        <button type="button" class="pill-btn" id="header-rate-btn" title="Đổi tốc độ đọc">🐇 Đọc chuẩn</button>
+        <button type="button" class="pill-btn" id="header-sound-btn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
+        <button type="button" class="pill-btn sync-warn" id="header-sync-pill">🟡 Chưa nối Sheet</button>
+        <button type="button" class="pill-btn collapse-toggle-btn" id="header-collapse-btn" aria-expanded="true" title="Thu gọn thanh tiêu đề để mở rộng không gian học">▲ Thu gọn</button>
       </div>
     </div>
 
     <nav class="nav-tabs-wrap" aria-label="Điều hướng chính">
       <div class="nav-tabs">
-        <button class="nav-tab active" data-tab="home">🏠 Chương trình SGK</button>
-        <button class="nav-tab" data-tab="lesson" id="nav-tab-lesson">📖 Học bài (Unit 11–12)</button>
-        <button class="nav-tab practice-tab" data-tab="practice">🎮 Luyện tập &amp; Chấm điểm</button>
-        <button class="nav-tab results-tab" data-tab="results">📊 Kết quả học tập</button>
+        <button type="button" class="nav-tab active" data-tab="home">🏠 Chương trình SGK</button>
+        <button type="button" class="nav-tab" data-tab="lesson" id="nav-tab-lesson">📖 Học bài (Unit 11–13)</button>
+        <button type="button" class="nav-tab practice-tab" data-tab="practice">🎮 Luyện tập &amp; Chấm điểm</button>
+        <button type="button" class="nav-tab results-tab" data-tab="results">📊 Kết quả học tập</button>
       </div>
     </nav>
   </header>
@@ -47,15 +47,15 @@
   <div class="compact-topbar" id="compact-topbar" aria-label="Điều hướng thu gọn">
     <div class="compact-topbar-inner">
       <div class="compact-nav-group">
-        <button class="compact-nav-btn active" data-tab="home" title="Chương trình SGK">🏠 <span class="compact-label">SGK</span></button>
-        <button class="compact-nav-btn" data-tab="lesson" id="compact-nav-lesson" title="Bài học SGK & SBT">📖 <span class="compact-label">Bài học</span></button>
-        <button class="compact-nav-btn" data-tab="practice" title="Luyện tập & Chấm điểm">🎮 <span class="compact-label">Luyện tập</span></button>
-        <button class="compact-nav-btn" data-tab="results" title="Kết quả học tập">📊 <span class="compact-label">Kết quả</span></button>
+        <button type="button" class="compact-nav-btn active" data-tab="home" title="Chương trình SGK">🏠 <span class="compact-label">SGK</span></button>
+        <button type="button" class="compact-nav-btn" data-tab="lesson" id="compact-nav-lesson" title="Bài học SGK & SBT">📖 <span class="compact-label">Bài học</span></button>
+        <button type="button" class="compact-nav-btn" data-tab="practice" title="Luyện tập & Chấm điểm">🎮 <span class="compact-label">Luyện tập</span></button>
+        <button type="button" class="compact-nav-btn" data-tab="results" title="Kết quả học tập">📊 <span class="compact-label">Kết quả</span></button>
       </div>
       <div class="compact-actions">
         <span class="compact-pill star-pill" id="compact-stars-count">0 ⭐</span>
-        <button class="compact-pill" id="compact-sound-btn" title="Bật/tắt âm thanh">🔊</button>
-        <button class="compact-pill expand-btn" id="header-expand-btn" title="Hiện lại thanh tiêu đề đầy đủ">▼ Hiện thanh tiêu đề</button>
+        <button type="button" class="compact-pill" id="compact-sound-btn" title="Bật/tắt âm thanh">🔊</button>
+        <button type="button" class="compact-pill expand-btn" id="header-expand-btn" aria-expanded="false" title="Hiện lại thanh tiêu đề đầy đủ">▼ Hiện thanh tiêu đề</button>
       </div>
     </div>
   </div>
@@ -66,18 +66,20 @@
   <div id="toast-root"></div>
   <div class="confetti-layer" id="confetti-root"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/sheets-sync.js"></script>
-  <script src="js/data/curriculum.js"></script>
-  <script src="js/data/unit11.js"></script>
-  <script src="js/data/unit12.js"></script>
-  <script src="js/components/home-view.js"></script>
-  <script src="js/components/quizlet-vocab-view.js"></script>
-  <script src="js/components/unit12-lesson-view.js"></script>
-  <script src="js/components/lesson-view.js"></script>
-  <script src="js/components/practice-view.js"></script>
-  <script src="js/components/results-view.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261206e"></script>
+  <script src="js/audio.js?v=20261206e"></script>
+  <script src="js/sheets-sync.js?v=20261206e"></script>
+  <script src="js/data/curriculum.js?v=20261206e"></script>
+  <script src="js/data/unit11.js?v=20261206e"></script>
+  <script src="js/data/unit12.js?v=20261206e"></script>
+  <script src="js/data/unit13.js?v=20261206e"></script>
+  <script src="js/components/home-view.js?v=20261206e"></script>
+  <script src="js/components/quizlet-vocab-view.js?v=20261206e"></script>
+  <script src="js/components/unit12-lesson-view.js?v=20261206e"></script>
+  <script src="js/components/unit13-lesson-view.js?v=20261206e"></script>
+  <script src="js/components/lesson-view.js?v=20261206e"></script>
+  <script src="js/components/practice-view.js?v=20261206e"></script>
+  <script src="js/components/results-view.js?v=20261206e"></script>
+  <script src="js/app.js?v=20261206e"></script>
 </body>
 </html>
