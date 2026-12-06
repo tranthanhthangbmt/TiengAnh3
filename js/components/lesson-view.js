@@ -113,11 +113,37 @@
     });
   }
 
+  function renderUnitSwitcherBar(ctx) {
+    const activeId = (ctx && ctx.getActiveUnitId && ctx.getActiveUnitId()) || 'unit11';
+    let html = '<div class="unit-switcher-bar">';
+    html += '  <span style="font-weight:800;color:#0369a1;font-size:14px;">📚 Đang học bài:</span>';
+    html += '  <div class="unit-switcher-pills">';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit11' ? 'active' : '') + '" data-switch-unit="unit11">📖 Unit 11: My family</button>';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit12' ? 'active' : '') + '" data-switch-unit="unit12">💼 Unit 12: Jobs <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '  </div>';
+    html += '</div>';
+    return html;
+  }
+
   function render(container, ctx) {
+    const activeId = (ctx && ctx.getActiveUnitId && ctx.getActiveUnitId()) || 'unit11';
+    if (activeId === 'unit12' && App.Unit12LessonView) {
+      if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+        App.QuizletVocabView.stopTimers();
+      }
+      App.Unit12LessonView.render(container, ctx, renderUnitSwitcherBar(ctx));
+      return;
+    }
+
+    const reqSub = ctx && ctx.consumePendingSubtab && ctx.consumePendingSubtab();
+    if (reqSub) {
+      state.subtab = reqSub;
+    }
+
     const unit = getUnit();
     const lessons = unit.lessons;
 
-    let html = '';
+    let html = renderUnitSwitcherBar(ctx);
     html += '<div class="card page-hero-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">';
     html += '    <div>';
@@ -127,6 +153,7 @@
     html += '    </div>';
     html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;">';
     html += '      <button class="btn btn-white btn-sm" id="toggle-vn-btn">' + (state.showVn ? '🇻🇳 Đang hiện tiếng Việt' : '🇬🇧 Đang ẩn tiếng Việt') + '</button>';
+    html += '      <button class="btn btn-soft btn-sm" id="go-quizlet-btn">📚 Quizlet Từ vựng</button>';
     html += '      <button class="btn btn-orange btn-sm" id="go-practice-btn">🎮 Luyện tập nâng cao</button>';
     html += '    </div>';
     html += '  </div>';
@@ -138,15 +165,30 @@
       html += '<button class="subtab ' + (state.subtab === ls.id ? 'active' : '') + '" data-subtab="' + ls.id + '">' + icons[i] + ' ' + ls.title + ' (' + ls.pages + ')</button>';
     });
     html += '<button class="subtab ' + (state.subtab === 'workbook' ? 'active' : '') + '" data-subtab="workbook">📓 Sách Bài Tập (SBT Tr. 52–55)</button>';
-    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-subtab="flashcards">🗂️ Thẻ từ vựng &amp; Số 11–20</button>';
+    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-subtab="flashcards">📚 Quizlet Từ vựng (18 từ)</button>';
     html += '</div>';
 
     html += '<div id="lesson-body"></div>';
     container.innerHTML = html;
 
+    container.querySelectorAll('[data-switch-unit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        App.Audio.playClick();
+        const uid = btn.getAttribute('data-switch-unit');
+        if (ctx.setActiveUnitId) ctx.setActiveUnitId(uid, true);
+      });
+    });
+
     container.querySelector('#toggle-vn-btn').addEventListener('click', function () {
       App.Audio.playClick();
       state.showVn = !state.showVn;
+      render(container, ctx);
+    });
+
+    container.querySelector('#go-quizlet-btn').addEventListener('click', function () {
+      App.Audio.playClick();
+      App.Audio.stopSpeaking();
+      state.subtab = 'flashcards';
       render(container, ctx);
     });
 
@@ -159,6 +201,9 @@
       btn.addEventListener('click', function () {
         App.Audio.playClick();
         App.Audio.stopSpeaking();
+        if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+          App.QuizletVocabView.stopTimers();
+        }
         state.subtab = btn.getAttribute('data-subtab');
         render(container, ctx);
       });
@@ -2339,71 +2384,11 @@
     });
   }
 
-  /* ======================== FLASHCARDS ======================== */
+  /* ======================== FLASHCARDS (QUIZLET STUDIO) ======================== */
   function renderFlashcards(body, ctx) {
-    const vocab = getUnit().vocabulary;
-    let items = [];
-    vocab.family.forEach(function (v) { items.push(Object.assign({ group: 'Gia đình' }, v)); });
-    vocab.numbers.forEach(function (n) {
-      items.push({ group: 'Số 11–20', word: n.word, ipa: n.ipa, meaning: n.meaning, emoji: String(n.num), example: "He's " + n.word + ' years old.' });
-    });
-    vocab.extras.forEach(function (v) { items.push(Object.assign({ group: 'Mở rộng' }, v)); });
-
-    if (state.flashFilter !== 'all') {
-      items = items.filter(function (it) { return it.group === state.flashFilter; });
+    if (App.QuizletVocabView) {
+      App.QuizletVocabView.render(body, ctx);
     }
-
-    let html = '<section class="activity-card">';
-    html += '  <div class="activity-header">';
-    html += '    <div><h3 class="activity-title">🗂️ Thẻ từ vựng Unit 11</h3><div class="activity-sub">Chạm vào thẻ để nghe phát âm và lật xem nghĩa tiếng Việt</div></div>';
-    html += '    <div style="display:flex;gap:8px;flex-wrap:wrap;">';
-    ['all', 'Gia đình', 'Số 11–20', 'Mở rộng'].forEach(function (f) {
-      const label = f === 'all' ? 'Tất cả (' + (vocab.family.length + vocab.numbers.length + vocab.extras.length) + ')' : f;
-      html += '<button class="btn btn-sm ' + (state.flashFilter === f ? 'btn-primary' : 'btn-outline') + '" data-fc-filter="' + f + '">' + label + '</button>';
-    });
-    html += '    </div>';
-    html += '  </div>';
-    html += '  <div class="cards-4grid">';
-    items.forEach(function (it) {
-      const flipped = !!state.flashFlipped[it.word];
-      html += '<div class="vocab-card ' + (flipped ? 'active-card' : '') + '" data-fc-word="' + it.word + '">';
-      html += '  <span class="badge badge-blue" style="margin-bottom:6px;">' + it.group + '</span>';
-      if (it.img) {
-        html += '<img src="' + it.img + '" alt="' + it.word + '" style="height:110px;">';
-      } else {
-        html += '<div style="font-size:44px;font-weight:900;color:#f97316;line-height:90px;">' + it.emoji + '</div>';
-      }
-      html += '  <div class="vocab-word">' + it.word + '</div>';
-      html += '  <div class="vocab-ipa">' + it.ipa + '</div>';
-      if (flipped || state.showVn) {
-        html += '<div class="vocab-vn">' + it.meaning + '</div>';
-        html += '<div style="font-size:12px;color:#0284c7;margin-top:4px;font-weight:700;">' + ctx.escapeHtml(it.example) + '</div>';
-      } else {
-        html += '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Chạm để lật nghĩa</div>';
-      }
-      html += '</div>';
-    });
-    html += '  </div>';
-    html += '</section>';
-
-    body.innerHTML = html;
-
-    body.querySelectorAll('[data-fc-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        App.Audio.playClick();
-        state.flashFilter = btn.getAttribute('data-fc-filter');
-        renderFlashcards(body, ctx);
-      });
-    });
-
-    body.querySelectorAll('[data-fc-word]').forEach(function (card) {
-      card.addEventListener('click', function () {
-        const word = card.getAttribute('data-fc-word');
-        state.flashFlipped[word] = !state.flashFlipped[word];
-        App.Audio.speak(word);
-        renderFlashcards(body, ctx);
-      });
-    });
   }
 
   App.LessonView = { render: render };

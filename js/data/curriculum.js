@@ -36,9 +36,15 @@
             title: 'Jobs',
             vnTitle: 'Nghề nghiệp',
             page: 12,
-            available: false,
-            structures: ["What's his / her job?", 'Is he / she ...?'],
-            vocabPreview: ['cook', 'doctor', 'driver', 'farmer', 'nurse', 'singer', 'teacher', 'worker']
+            available: true,
+            coverImg: 'assets/unit12/l3_act6_project.png',
+            competences: [
+              'Hỏi và trả lời về nghề nghiệp của ai đó (What\'s his / her job?)',
+              'Hỏi xác nhận nghề nghiệp của ai đó (Is he / she ...? – Yes / No)'
+            ],
+            structures: ["What's his / her job? – He's / She's a ...", 'Is he / she ...? – Yes, he/she is. / No, he/she isn\'t.'],
+            vocabPreview: ['cook', 'doctor', 'driver', 'farmer', 'nurse', 'singer', 'teacher', 'worker', 'job', 'pupil'],
+            phonics: ['er (mother)', 'or (doctor)']
           },
           {
             id: 'unit13',

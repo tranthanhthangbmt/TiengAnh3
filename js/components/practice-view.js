@@ -4,6 +4,7 @@
   const App = (global.English3App = global.English3App || {});
 
   const state = {
+    lastUnitId: null,
     activeGame: null,
     // Shared sequential quiz state
     qIdx: 0,
@@ -31,6 +32,60 @@
     mtAnswers: {}
   };
 
+  function getActiveUnitId(ctx) {
+    return (ctx && ctx.getActiveUnitId && ctx.getActiveUnitId()) || state.lastUnitId || 'unit11';
+  }
+
+  function getUnitCfg(ctx) {
+    const uid = getActiveUnitId(ctx);
+    if (uid === 'unit12') {
+      return {
+        uid: 'unit12',
+        unitName: 'Unit 12: Jobs',
+        lessonLabel: 'Luyện tập Unit 12',
+        sbtLessonLabel: 'Sách Bài Tập Unit 12',
+        testLessonLabel: 'Kiểm tra Unit 12',
+        prefix: 'u12_',
+        data: App.UNIT12,
+        slot4Id: 'jobs',
+        slot4Icon: '💼',
+        slot4Title: '4. Đoán nghề nhanh & Clap for "yes"',
+        slot4Desc: 'Nhìn tranh phân biệt nhanh 8 nghề nghiệp và mẫu câu Is he/she ...? (Yes/No).',
+        slot4Badge: '10 câu • Nghề nghiệp',
+        slot4QuizTitle: '💼 Đoán nghề nhanh & Yes/No',
+        slot4ActivityName: 'Luyện tập: Đoán nghề nhanh Unit 12',
+        slot4Key: 'u12_prac_jobs',
+        listeningDesc: '8 câu nghe giọng đọc tiếng Anh về nghề nghiệp gia đình Unit 12. Chấm điểm ngay!',
+        grammarDesc: "Phân biệt his/her, He's/She's, Is he/she...? và ngữ âm -er / -or có giải thích.",
+        sbtDesc: '10 câu chọn lọc từ Sách Bài Tập Unit 12 (Tr. 56–59) kèm ảnh minh họa & đáp án.',
+        scrambleDesc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn 8 nghề nghiệp Unit 12!',
+        heroDesc: '8 trò chơi & bài kiểm tra Unit 12 (Jobs) chấm điểm ngay, giữ nguyên toàn bộ điểm Unit 11!'
+      };
+    }
+    return {
+      uid: 'unit11',
+      unitName: 'Unit 11: My family',
+      lessonLabel: 'Luyện tập Unit 11',
+      sbtLessonLabel: 'Sách Bài Tập Unit 11',
+      testLessonLabel: 'Kiểm tra Unit 11',
+      prefix: 'u11_',
+      data: App.UNIT11,
+      slot4Id: 'numbers',
+      slot4Icon: '🎂',
+      slot4Title: '4. Thổi nến đoán số 11–20',
+      slot4Desc: 'Nhận diện và tránh bẫy chính tả các số eleven đến twenty (fifteen, twelve, eighteen...).',
+      slot4Badge: '10 câu • Số đếm',
+      slot4QuizTitle: '🎂 Thổi nến đoán số 11–20',
+      slot4ActivityName: 'Luyện tập: Số đếm 11–20',
+      slot4Key: 'u11_prac_numbers',
+      listeningDesc: '8 câu nghe giọng đọc tiếng Anh về gia đình và tuổi 11–20. Chấm điểm ngay!',
+      grammarDesc: "Phân biệt this/that, He's/She's, am/is và ngữ âm o / ure có giải thích chi tiết.",
+      sbtDesc: '10 câu hay nhất từ Sách Bài Tập Unit 11 (Tr. 52–55) kèm ảnh minh họa & đáp án.',
+      scrambleDesc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn từ vựng gia đình & số đếm 11–20!',
+      heroDesc: '8 trò chơi & bài kiểm tra chấm điểm ngay, có giải thích và tự động lưu kết quả lên Google Sheets (giữ nguyên toàn bộ điểm cũ)!'
+    };
+  }
+
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -43,6 +98,13 @@
   }
 
   function render(container, ctx) {
+    const curUnit = getActiveUnitId(ctx);
+    if (state.lastUnitId && state.lastUnitId !== curUnit) {
+      state.activeGame = null;
+      clearMemoryTimer();
+    }
+    state.lastUnitId = curUnit;
+
     if (!state.activeGame) {
       renderHub(container, ctx);
     } else if (state.activeGame === 'memory') {
@@ -69,20 +131,21 @@
   }
 
   function renderHub(container, ctx) {
+    const uc = getUnitCfg(ctx);
     const records = ctx.records || [];
     const games = [
       {
         id: 'listening',
-        key: 'u11_prac_listening',
+        key: uc.prefix + 'prac_listening',
         icon: '🎧',
         bg: '#e0f2fe',
         title: '1. Thử thách Nghe & Chọn',
-        desc: '8 câu nghe giọng đọc tiếng Anh về gia đình và tuổi 11–20. Chấm điểm ngay!',
+        desc: uc.listeningDesc,
         badge: '8 câu • Chấm ngay'
       },
       {
         id: 'memory',
-        key: 'u11_prac_memory',
+        key: uc.prefix + 'prac_memory',
         icon: '🃏',
         bg: '#fce7f3',
         title: '2. Lật thẻ ghép cặp 3D',
@@ -91,7 +154,7 @@
       },
       {
         id: 'sentence',
-        key: 'u11_prac_sentence',
+        key: uc.prefix + 'prac_sentence',
         icon: '🧩',
         bg: '#ffedd5',
         title: '3. Ghép câu chuẩn SGK',
@@ -99,57 +162,64 @@
         badge: '8 câu • Xếp từ'
       },
       {
-        id: 'numbers',
-        key: 'u11_prac_numbers',
-        icon: '🎂',
+        id: uc.slot4Id,
+        key: uc.slot4Key,
+        icon: uc.slot4Icon,
         bg: '#fef9c3',
-        title: '4. Thổi nến đoán số 11–20',
-        desc: 'Nhận diện và tránh bẫy chính tả các số eleven đến twenty (fifteen, twelve, eighteen...).',
-        badge: '10 câu • Số đếm'
+        title: uc.slot4Title,
+        desc: uc.slot4Desc,
+        badge: uc.slot4Badge
       },
       {
         id: 'grammar',
-        key: 'u11_prac_grammar',
+        key: uc.prefix + 'prac_grammar',
         icon: '✨',
         bg: '#ede9fe',
         title: '5. Cao thủ Ngữ pháp & Ngữ âm',
-        desc: 'Phân biệt this/that, He\'s/She\'s, am/is và ngữ âm o / ure có giải thích chi tiết.',
+        desc: uc.grammarDesc,
         badge: '8 câu • Trắc nghiệm'
       },
       {
         id: 'sbtmix',
-        key: 'u11_prac_sbt_mix',
+        key: uc.prefix + 'prac_sbt_mix',
         icon: '📓',
         bg: '#fae8ff',
         title: '6. Thử thách Sách Bài Tập',
-        desc: '10 câu hay nhất từ Sách Bài Tập Unit 11 (Tr. 52–55) kèm ảnh minh họa & đáp án.',
+        desc: uc.sbtDesc,
         badge: '10 câu • Mới từ SBT'
       },
       {
         id: 'scramble',
-        key: 'u11_prac_scramble',
+        key: uc.prefix + 'prac_scramble',
         icon: '🔤',
         bg: '#ccfbf1',
-        title: '7. Xếp chữ cái (SBT A2)',
-        desc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn từ vựng gia đình & số đếm 11–20!',
+        title: '7. Xếp chữ cái (SBT)',
+        desc: uc.scrambleDesc,
         badge: '8 từ • Đánh vần'
       },
       {
         id: 'minitest',
-        key: 'u11_prac_minitest',
+        key: uc.prefix + 'prac_minitest',
         icon: '🏆',
         bg: '#dcfce7',
-        title: '8. Kiểm tra tổng kết Unit 11',
-        desc: 'Bài kiểm tra tổng hợp 12 câu (Nghe – Từ vựng – Số – Ngữ âm – Đọc hiểu) lưu bảng vàng.',
+        title: '8. Kiểm tra tổng kết ' + uc.unitName.split(':')[0],
+        desc: 'Bài kiểm tra tổng hợp 12 câu (Nghe – Từ vựng – Mẫu câu – Ngữ âm – Đọc hiểu) lưu bảng vàng.',
         badge: '12 câu • Kiểm tra'
       }
     ];
 
-    let html = '';
+    let html = '<div class="unit-switcher-bar">';
+    html += '  <span style="font-weight:800;color:#c2410c;font-size:14px;">🎮 Đang luyện tập:</span>';
+    html += '  <div class="unit-switcher-pills">';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit11' ? 'active' : '') + '" data-prac-unit="unit11">📖 Unit 11: My family</button>';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit12' ? 'active' : '') + '" data-prac-unit="unit12">💼 Unit 12: Jobs <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '  </div>';
+    html += '</div>';
+
     html += '<div class="card page-hero-banner" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;">';
     html += '  <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🎮 Chấm bài tức thì • Kết hợp SGK &amp; SBT</span>';
-    html += '  <h2 style="margin:6px 0 4px;font-size:26px;font-weight:900;">Khu Luyện Tập Unit 11: My family</h2>';
-    html += '  <div style="opacity:0.95;font-weight:700;">8 trò chơi &amp; bài kiểm tra chấm điểm ngay, có giải thích và tự động lưu kết quả lên Google Sheets (giữ nguyên toàn bộ điểm cũ)!</div>';
+    html += '  <h2 style="margin:6px 0 4px;font-size:26px;font-weight:900;">Khu Luyện Tập ' + uc.unitName + '</h2>';
+    html += '  <div style="opacity:0.95;font-weight:700;">' + uc.heroDesc + '</div>';
     html += '</div>';
 
     html += '<div class="practice-grid">';
@@ -178,6 +248,15 @@
 
     container.innerHTML = html;
 
+    container.querySelectorAll('[data-prac-unit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        App.Audio.playClick();
+        const uid = btn.getAttribute('data-prac-unit');
+        state.activeGame = null;
+        if (ctx.setActiveUnitId) ctx.setActiveUnitId(uid, true);
+      });
+    });
+
     container.querySelectorAll('[data-start-game]').forEach(function (card) {
       card.addEventListener('click', function () {
         App.Audio.playClick();
@@ -187,6 +266,8 @@
   }
 
   function startGame(gameId, container, ctx) {
+    const uc = getUnitCfg(ctx);
+    state.lastUnitId = uc.uid;
     state.activeGame = gameId;
     state.qIdx = 0;
     state.score = 0;
@@ -199,30 +280,32 @@
 
     clearMemoryTimer();
     if (gameId === 'memory') {
-      initMemoryDeck(state.memPairCount || 8);
+      initMemoryDeck(state.memPairCount || 8, ctx);
     } else if (gameId === 'sentence') {
-      loadSentenceQuestion(0);
+      loadSentenceQuestion(0, ctx);
     } else if (gameId === 'scramble') {
-      loadScrambleQuestion(0);
+      loadScrambleQuestion(0, ctx);
     } else if (gameId === 'listening') {
-      App.Audio.speak(App.UNIT11.practiceGames.listeningQuiz[0].audioText);
+      App.Audio.speak(uc.data.practiceGames.listeningQuiz[0].audioText);
     } else if (gameId === 'minitest') {
-      const firstMt = App.UNIT11.practiceGames.miniTest[0];
+      const firstMt = uc.data.practiceGames.miniTest[0];
       if (firstMt.audioText) App.Audio.speak(firstMt.audioText);
     }
 
     render(container, ctx);
   }
 
-  function loadSentenceQuestion(idx) {
-    const q = App.UNIT11.practiceGames.sentenceBuilder[idx];
+  function loadSentenceQuestion(idx, ctx) {
+    const uc = getUnitCfg(ctx);
+    const q = uc.data.practiceGames.sentenceBuilder[idx];
     state.sbAvailable = shuffle(q.tokens.map(function (t, i) { return { id: i, text: t }; }));
     state.sbChosen = [];
     state.answered = false;
   }
 
-  function loadScrambleQuestion(idx) {
-    const item = App.UNIT11.practiceGames.wordScramble[idx];
+  function loadScrambleQuestion(idx, ctx) {
+    const uc = getUnitCfg(ctx);
+    const item = uc.data.practiceGames.wordScramble[idx];
     const letters = item.word.split('');
     state.sbAvailable = shuffle(letters.map(function (ch, i) { return { id: i, text: ch }; }));
     state.sbChosen = [];
@@ -289,32 +372,40 @@
     });
   }
 
-  /* 1, 4, 5, 6: Step-by-step Quiz (Listening, Numbers, Grammar, SBT Mix) */
+  /* 1, 4, 5, 6: Step-by-step Quiz (Listening, Numbers/Jobs, Grammar, SBT Mix) */
   function renderStepQuiz(container, ctx) {
+    const uc = getUnitCfg(ctx);
+    const pg = uc.data.practiceGames;
     const gMap = {
       listening: {
         title: '🎧 Thử thách Nghe & Chọn',
-        key: 'u11_prac_listening',
-        activityName: 'Luyện tập: Thử thách Nghe & Chọn',
-        items: App.UNIT11.practiceGames.listeningQuiz
+        key: uc.prefix + 'prac_listening',
+        activityName: 'Luyện tập: Thử thách Nghe & Chọn (' + uc.unitName.split(':')[0] + ')',
+        items: pg.listeningQuiz
       },
       numbers: {
         title: '🎂 Thổi nến đoán số 11–20',
         key: 'u11_prac_numbers',
         activityName: 'Luyện tập: Số đếm 11–20',
-        items: App.UNIT11.practiceGames.numbersChallenge
+        items: pg.numbersChallenge || []
+      },
+      jobs: {
+        title: uc.slot4QuizTitle,
+        key: uc.slot4Key,
+        activityName: uc.slot4ActivityName,
+        items: pg.jobsChallenge || []
       },
       grammar: {
         title: '✨ Cao thủ Ngữ pháp & Ngữ âm',
-        key: 'u11_prac_grammar',
-        activityName: 'Luyện tập: Ngữ pháp & Ngữ âm Unit 11',
-        items: App.UNIT11.practiceGames.grammarQuiz
+        key: uc.prefix + 'prac_grammar',
+        activityName: 'Luyện tập: Ngữ pháp & Ngữ âm ' + uc.unitName.split(':')[0],
+        items: pg.grammarQuiz
       },
       sbtmix: {
         title: '📓 Thử thách Sách Bài Tập',
-        key: 'u11_prac_sbt_mix',
-        activityName: 'Luyện tập: Thử thách Sách Bài Tập Unit 11',
-        items: App.UNIT11.practiceGames.sbtMix
+        key: uc.prefix + 'prac_sbt_mix',
+        activityName: 'Luyện tập: Thử thách Sách Bài Tập ' + uc.unitName.split(':')[0],
+        items: pg.sbtMix
       }
     };
     const cfg = gMap[state.activeGame];
@@ -345,7 +436,7 @@
       html += '    <div style="font-size:14px;font-weight:700;color:#92400e;margin-top:6px;">Số ' + item.num + ' tiếng Anh là gì?</div>';
       html += '  </div>';
     } else {
-      html += '  <h3 style="font-size:22px;margin:14px 0;color:#0f172a;">' + ctx.escapeHtml(item.question) + '</h3>';
+      html += '  <h3 style="font-size:22px;margin:14px 0;color:#0f172a;">' + ctx.escapeHtml(item.question || item.prompt || '') + '</h3>';
       if (item.img) {
         html += '  <img src="' + item.img + '" alt="Question picture" style="max-height:130px;margin:0 auto 10px;border-radius:12px;">';
       }
@@ -353,7 +444,7 @@
     html += '</div>';
 
     html += '<div class="option-grid">';
-    const opts = (state.activeGame === 'numbers' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
+    const opts = (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
       ? item.options.map(function (o) { return { key: o, label: o }; })
       : item.options;
 
@@ -409,7 +500,7 @@
         } else {
           App.Audio.playTryAgain();
         }
-        if (state.activeGame === 'numbers') {
+        if (state.activeGame === 'numbers' || state.activeGame === 'jobs') {
           App.Audio.speak(item.answer);
         }
         state.history.push({
@@ -430,7 +521,8 @@
           App.Audio.playFanfare();
           ctx.launchConfetti();
           ctx.recordResult({
-            lesson: state.activeGame === 'sbtmix' ? 'Sách Bài Tập Unit 11' : 'Luyện tập Unit 11',
+            unit: uc.unitName,
+            lesson: state.activeGame === 'sbtmix' ? uc.sbtLessonLabel : uc.lessonLabel,
             activityKey: cfg.key,
             activityName: cfg.activityName,
             mode: 'Luyện tập',
@@ -460,8 +552,9 @@
     }
   }
 
-  function initMemoryDeck(pairCount) {
-    const allPairs = App.UNIT11.practiceGames.matchingPairs;
+  function initMemoryDeck(pairCount, ctx) {
+    const uc = getUnitCfg(ctx);
+    const allPairs = uc.data.practiceGames.matchingPairs;
     const count = Math.min(allPairs.length, Math.max(4, pairCount || 8));
     state.memPairCount = count;
     const chosen = allPairs.slice(0, count);
@@ -615,14 +708,14 @@
     container.querySelectorAll('[data-mem-size]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         App.Audio.playClick();
-        initMemoryDeck(Number(btn.getAttribute('data-mem-size')));
+        initMemoryDeck(Number(btn.getAttribute('data-mem-size')), ctx);
         renderMemoryGame(container, ctx);
       });
     });
 
     container.querySelector('#mem-reset-btn').addEventListener('click', function () {
       App.Audio.playClick();
-      initMemoryDeck(totalPairs);
+      initMemoryDeck(totalPairs, ctx);
       renderMemoryGame(container, ctx);
     });
 
@@ -692,6 +785,7 @@
 
             if (Object.keys(state.memMatched).length === totalPairs) {
               clearMemoryTimer();
+              const uc = getUnitCfg(ctx);
               const sec = Math.max(4, Math.round((Date.now() - state.startTime) / 1000));
               const ratio = state.memMoves / Math.max(1, totalPairs);
               const pts = ratio <= 1.5 ? 10 : (ratio <= 2.1 ? 9 : (ratio <= 2.9 ? 8 : 7));
@@ -700,8 +794,9 @@
               App.Audio.playFanfare();
               ctx.launchConfetti();
               ctx.recordResult({
-                lesson: 'Luyện tập Unit 11',
-                activityKey: 'u11_prac_memory',
+                unit: uc.unitName,
+                lesson: uc.lessonLabel,
+                activityKey: uc.prefix + 'prac_memory',
                 activityName: 'Luyện tập: Lật thẻ ghép cặp',
                 mode: 'Luyện tập',
                 score: pts,
@@ -733,7 +828,8 @@
 
   /* 3: Sentence Builder */
   function renderSentenceGame(container, ctx) {
-    const items = App.UNIT11.practiceGames.sentenceBuilder;
+    const uc = getUnitCfg(ctx);
+    const items = uc.data.practiceGames.sentenceBuilder;
     if (state.finished) {
       renderFinishScreen(container, ctx, {
         title: '🧩 Ghép câu chuẩn SGK',
@@ -778,9 +874,10 @@
       html += '</div>';
     } else {
       const ok = userSentence === targetSentence;
+      const ansText = q.spoken || q.answer || targetSentence;
       html += '<div class="feedback-box ' + (ok ? 'ok' : 'err') + '">';
       html += '  <div>' + (ok ? '🎉 Chính xác tuyệt đối!' : '❌ Chưa đúng thứ tự. Câu chuẩn là:') + '</div>';
-      html += '  <div style="font-size:19px;">' + ctx.escapeHtml(q.spoken) + ' <button class="speak-btn" id="sb-speak-ans" style="margin-left:8px;">🔊 Nghe</button></div>';
+      html += '  <div style="font-size:19px;">' + ctx.escapeHtml(ansText) + ' <button class="speak-btn" id="sb-speak-ans" style="margin-left:8px;">🔊 Nghe</button></div>';
       html += '</div>';
       html += '<div style="display:flex;justify-content:flex-end;margin-top:14px;">';
       html += '  <button class="btn btn-primary" id="sb-next-btn">' + (state.qIdx + 1 >= items.length ? '🏁 Hoàn thành &amp; Lưu điểm' : 'Câu tiếp theo →') + '</button>';
@@ -821,7 +918,7 @@
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
         App.Audio.playClick();
-        loadSentenceQuestion(state.qIdx);
+        loadSentenceQuestion(state.qIdx, ctx);
         renderSentenceGame(container, ctx);
       });
     }
@@ -831,16 +928,17 @@
       checkBtn.addEventListener('click', function () {
         state.answered = true;
         const ok = userSentence === targetSentence;
+        const ansText = q.spoken || q.answer || targetSentence;
         if (ok) { state.score++; App.Audio.playSuccess(); }
         else App.Audio.playTryAgain();
-        App.Audio.speak(q.spoken);
-        state.history.push({ label: q.vn, ok: ok, explain: ok ? q.spoken : ('Xếp "' + userSentence + '" → Đúng: "' + q.spoken + '"') });
+        App.Audio.speak(ansText);
+        state.history.push({ label: q.vn, ok: ok, explain: ok ? ansText : ('Xếp "' + userSentence + '" → Đúng: "' + ansText + '"') });
         renderSentenceGame(container, ctx);
       });
     }
 
     const speakAns = container.querySelector('#sb-speak-ans');
-    if (speakAns) speakAns.addEventListener('click', function () { App.Audio.speak(q.spoken); });
+    if (speakAns) speakAns.addEventListener('click', function () { App.Audio.speak(q.spoken || q.answer || targetSentence); });
 
     const nextBtn = container.querySelector('#sb-next-btn');
     if (nextBtn) {
@@ -851,8 +949,9 @@
           App.Audio.playFanfare();
           ctx.launchConfetti();
           ctx.recordResult({
-            lesson: 'Luyện tập Unit 11',
-            activityKey: 'u11_prac_sentence',
+            unit: uc.unitName,
+            lesson: uc.lessonLabel,
+            activityKey: uc.prefix + 'prac_sentence',
             activityName: 'Luyện tập: Ghép câu chuẩn SGK',
             mode: 'Luyện tập',
             score: state.score,
@@ -863,19 +962,20 @@
           renderSentenceGame(container, ctx);
         } else {
           state.qIdx++;
-          loadSentenceQuestion(state.qIdx);
+          loadSentenceQuestion(state.qIdx, ctx);
           renderSentenceGame(container, ctx);
         }
       });
     }
   }
 
-  /* 7: Word Scramble (from SBT A2) */
+  /* 7: Word Scramble (from SBT) */
   function renderScrambleGame(container, ctx) {
-    const items = App.UNIT11.practiceGames.wordScramble;
+    const uc = getUnitCfg(ctx);
+    const items = uc.data.practiceGames.wordScramble;
     if (state.finished) {
       renderFinishScreen(container, ctx, {
-        title: '🔤 Xếp chữ cái (SBT A2)',
+        title: '🔤 Xếp chữ cái (SBT)',
         score: state.score,
         maxScore: items.length
       });
@@ -886,7 +986,7 @@
     const userWord = state.sbChosen.map(function (t) { return t.text; }).join('');
 
     let html = '<div class="card">';
-    html += renderTopBar('🔤 Xếp chữ cái (SBT A2)', state.qIdx + (state.answered ? 1 : 0), items.length);
+    html += renderTopBar('🔤 Xếp chữ cái (SBT)', state.qIdx + (state.answered ? 1 : 0), items.length);
     html += '<div style="text-align:center;margin-bottom:14px;">';
     html += '  <span class="badge badge-blue">Từ ' + (state.qIdx + 1) + ' / ' + items.length + '</span>';
     if (item.img) {
@@ -961,7 +1061,7 @@
     const clearBtn = container.querySelector('#ws-clear-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
-        loadScrambleQuestion(state.qIdx);
+        loadScrambleQuestion(state.qIdx, ctx);
         renderScrambleGame(container, ctx);
       });
     }
@@ -988,8 +1088,9 @@
           App.Audio.playFanfare();
           ctx.launchConfetti();
           ctx.recordResult({
-            lesson: 'Sách Bài Tập Unit 11',
-            activityKey: 'u11_prac_scramble',
+            unit: uc.unitName,
+            lesson: uc.sbtLessonLabel,
+            activityKey: uc.prefix + 'prac_scramble',
             activityName: 'Luyện tập: Xếp chữ cái SBT',
             mode: 'Luyện tập',
             score: state.score,
@@ -1000,7 +1101,7 @@
           renderScrambleGame(container, ctx);
         } else {
           state.qIdx++;
-          loadScrambleQuestion(state.qIdx);
+          loadScrambleQuestion(state.qIdx, ctx);
           renderScrambleGame(container, ctx);
         }
       });
@@ -1009,10 +1110,11 @@
 
   /* 8: Mini Test (12 questions) */
   function renderMiniTest(container, ctx) {
-    const items = App.UNIT11.practiceGames.miniTest;
+    const uc = getUnitCfg(ctx);
+    const items = uc.data.practiceGames.miniTest;
     if (state.finished) {
       renderFinishScreen(container, ctx, {
-        title: '🏆 Kiểm tra tổng kết Unit 11',
+        title: '🏆 Kiểm tra tổng kết ' + uc.unitName.split(':')[0],
         score: state.score,
         maxScore: items.length
       });
@@ -1026,7 +1128,7 @@
     let html = '<div class="card">';
     html += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">';
     html += '  <button class="btn btn-outline btn-sm" id="prac-back-btn">← Thoát bài kiểm tra</button>';
-    html += '  <div style="font-weight:900;font-size:18px;color:#059669;">🏆 Kiểm tra tổng kết Unit 11</div>';
+    html += '  <div style="font-weight:900;font-size:18px;color:#059669;">🏆 Kiểm tra tổng kết ' + uc.unitName.split(':')[0] + '</div>';
     html += '  <span class="badge badge-green">Đã làm: ' + answeredCount + ' / ' + items.length + '</span>';
     html += '</div>';
     html += '<div class="progress-bar-bg" style="margin-bottom:16px;"><div class="progress-bar-fill" style="width:' + Math.round(((state.qIdx + 1) / items.length) * 100) + '%;"></div></div>';
@@ -1131,9 +1233,10 @@
       App.Audio.playFanfare();
       ctx.launchConfetti();
       ctx.recordResult({
-        lesson: 'Kiểm tra Unit 11',
-        activityKey: 'u11_prac_minitest',
-        activityName: 'Kiểm tra tổng kết Unit 11 (12 câu)',
+        unit: uc.unitName,
+        lesson: uc.testLessonLabel,
+        activityKey: uc.prefix + 'prac_minitest',
+        activityName: 'Kiểm tra tổng kết ' + uc.unitName.split(':')[0] + ' (12 câu)',
         mode: 'Kiểm tra',
         score: score,
         maxScore: items.length,

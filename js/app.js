@@ -5,6 +5,14 @@
 
   const appState = {
     tab: 'home',
+    activeUnitId: (function () {
+      try {
+        const saved = localStorage.getItem('tienganh3_active_unit_v1');
+        return saved === 'unit11' || saved === 'unit12' ? saved : 'unit12';
+      } catch (e) {
+        return 'unit12';
+      }
+    })(),
     records: App.Sync.getLocalResults(),
     headerCollapsed: (function () {
       try {
@@ -14,6 +22,36 @@
       }
     })()
   };
+
+  function setActiveUnitId(unitId, shouldRerender) {
+    if (unitId !== 'unit11' && unitId !== 'unit12') return;
+    appState.activeUnitId = unitId;
+    try {
+      localStorage.setItem('tienganh3_active_unit_v1', unitId);
+    } catch (e) {}
+    updateUnitNavLabel();
+    if (shouldRerender) {
+      App.Audio.stopSpeaking();
+      App.Audio.stopTrack();
+      renderCurrentTab();
+    }
+  }
+
+  function updateUnitNavLabel() {
+    const labelMap = {
+      unit11: { full: '📖 Học Unit 11: My family', short: 'Unit 11' },
+      unit12: { full: '📖 Học Unit 12: Jobs', short: 'Unit 12' }
+    };
+    const info = labelMap[appState.activeUnitId] || labelMap.unit12;
+    const mainBtn = document.querySelector('#nav-tab-lesson');
+    if (mainBtn) mainBtn.textContent = info.full;
+    const compactBtn = document.querySelector('#compact-nav-lesson');
+    if (compactBtn) {
+      const span = compactBtn.querySelector('.compact-label');
+      if (span) span.textContent = info.short;
+      compactBtn.title = info.full;
+    }
+  }
 
   function applyHeaderCollapse() {
     const collapsed = Boolean(appState.headerCollapsed);
@@ -228,11 +266,23 @@
     }
   }
 
-  function navigate(tabId) {
+  function navigate(tabId, unitId, subtabId) {
     App.Audio.stopSpeaking();
-    appState.tab = tabId;
+    App.Audio.stopTrack();
+    if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+      App.QuizletVocabView.stopTimers();
+    }
+    appState.pendingSubtab = subtabId || null;
+    let targetTab = tabId;
+    if (tabId === 'unit11' || tabId === 'unit12') {
+      setActiveUnitId(tabId, false);
+      targetTab = 'lesson';
+    } else if (unitId === 'unit11' || unitId === 'unit12') {
+      setActiveUnitId(unitId, false);
+    }
+    appState.tab = targetTab;
     document.querySelectorAll('.nav-tab, .compact-nav-btn').forEach(function (t) {
-      t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+      t.classList.toggle('active', t.getAttribute('data-tab') === targetTab);
     });
     renderCurrentTab();
     global.scrollTo({ top: 0, behavior: 'smooth' });
@@ -241,6 +291,7 @@
   function renderCurrentTab() {
     const main = document.querySelector('#app-main');
     if (!main) return;
+    updateUnitNavLabel();
     const ctx = {
       records: appState.records,
       escapeHtml: escapeHtml,
@@ -252,12 +303,19 @@
       openIpadGuideModal: openIpadGuideModal,
       isHeaderCollapsed: function () { return appState.headerCollapsed; },
       toggleHeaderCollapsed: toggleHeaderCollapsed,
+      getActiveUnitId: function () { return appState.activeUnitId; },
+      setActiveUnitId: setActiveUnitId,
+      consumePendingSubtab: function () {
+        const s = appState.pendingSubtab;
+        appState.pendingSubtab = null;
+        return s;
+      },
       navigate: navigate
     };
 
     if (appState.tab === 'home') {
       App.HomeView.render(main, ctx);
-    } else if (appState.tab === 'unit11') {
+    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12') {
       App.LessonView.render(main, ctx);
     } else if (appState.tab === 'practice') {
       App.PracticeView.render(main, ctx);
@@ -274,6 +332,7 @@
 
   function init() {
     applyHeaderCollapse();
+    updateUnitNavLabel();
     updateHeaderStatus();
 
     document.querySelector('#brand-home-btn').addEventListener('click', function () {

@@ -3,52 +3,69 @@
 
   const App = (global.English3App = global.English3App || {});
 
-  function render(container, ctx) {
-    const curriculum = App.CURRICULUM;
-    const records = ctx.records || [];
-    const studentName = App.Sync.getStudentName();
-
-    const unit11DoneKeys = {};
-    let unit11Stars = 0;
+  function calcUnitProgress(records, unitMatch) {
+    const doneKeys = {};
     const bestByKey = {};
-    records.forEach(function (r) {
-      if ((r.unit || '').indexOf('Unit 11') !== -1) {
+    let stars = 0;
+    (records || []).forEach(function (r) {
+      const unitStr = r.unit || 'Unit 11: My family';
+      if (unitStr.indexOf(unitMatch) !== -1) {
         const key = r.activityKey || r.activityName;
         if (key) {
-          unit11DoneKeys[key] = true;
+          doneKeys[key] = true;
           bestByKey[key] = Math.max(bestByKey[key] || 0, Number(r.stars || 0));
         }
       }
     });
     Object.keys(bestByKey).forEach(function (k) {
-      unit11Stars += bestByKey[k];
+      stars += bestByKey[k];
     });
-    const completedCount = Object.keys(unit11DoneKeys).length;
+    return {
+      completedCount: Object.keys(doneKeys).length,
+      stars: stars
+    };
+  }
+
+  function render(container, ctx) {
+    const curriculum = App.CURRICULUM;
+    const records = ctx.records || [];
+    const studentName = App.Sync.getStudentName();
+
+    const u11Prog = calcUnitProgress(records, 'Unit 11');
+    const u12Prog = calcUnitProgress(records, 'Unit 12');
 
     let html = '';
     html += '<section class="card hero-banner">';
     html += '  <div>';
-    html += '    <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:8px;">📚 ' + curriculum.series + '</span>';
+    html += '    <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:8px;">📚 ' + curriculum.series + ' • Đã có Unit 11 &amp; Unit 12</span>';
     html += '    <h1>Chào ' + ctx.escapeHtml(studentName) + '! Cùng học Tiếng Anh 3 Tập 2 nhé!</h1>';
-    html += '    <p>Bài học sinh động bám sát từng trang Sách Giáo Khoa, có phát âm chuẩn, trò chơi luyện tập chấm điểm ngay và lưu kết quả lên Google Sheets cho bố mẹ theo dõi.</p>';
+    html += '    <p>Bài học sinh động bám sát từng trang Sách Giáo Khoa &amp; Sách Bài Tập, có Audio chuẩn, trò chơi luyện tập chấm điểm ngay và tự động lưu lên Google Sheets cho bố mẹ theo dõi.</p>';
     html += '    <div class="hero-actions">';
-    html += '      <button class="btn btn-white" data-nav="unit11">📖 Học ngay Unit 11: My family</button>';
-    html += '      <button class="btn btn-orange" data-nav="practice">🎮 Luyện tập & Chấm bài ngay</button>';
+    html += '      <button class="btn btn-white" data-nav-tab="lesson" data-nav-unit="unit12">🆕 Học ngay Unit 12: Jobs</button>';
+    html += '      <button class="btn btn-soft" data-nav-tab="lesson" data-nav-unit="unit11">📖 Ôn Unit 11: My family</button>';
+    html += '      <button class="btn btn-orange" data-nav-tab="practice" data-nav-unit="unit12">🎮 Luyện tập Unit 12</button>';
     html += '    </div>';
     html += '  </div>';
     html += '  <div class="hero-art">';
-    html += '    <img src="assets/unit11/l3_act6_family.png" alt="Unit 11 My family">';
+    html += '    <img src="assets/unit12/l3_act6_project.png" alt="Unit 12 Jobs">';
     html += '  </div>';
     html += '</section>';
 
     html += '<section class="card" style="background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a;">';
-    html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">';
-    html += '    <div>';
-    html += '      <div style="font-weight:900;font-size:18px;color:#92400e;">🌟 Tiến độ Unit 11: My family</div>';
-    html += '      <div style="font-size:14px;color:#78350f;font-weight:700;">Đã hoàn thành <strong>' + completedCount + '</strong> hoạt động • Đạt <strong>' + unit11Stars + ' ⭐</strong></div>';
+    html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">';
+    html += '    <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">';
+    html += '      <div>';
+    html += '        <div style="font-weight:900;font-size:16px;color:#92400e;">🌟 Unit 11: My family</div>';
+    html += '        <div style="font-size:14px;color:#78350f;font-weight:700;">Hoàn thành <strong>' + u11Prog.completedCount + '</strong> hoạt động • <strong>' + u11Prog.stars + ' ⭐</strong></div>';
+    html += '      </div>';
+    html += '      <div style="width:2px;height:36px;background:#fde68a;" class="hide-sm"></div>';
+    html += '      <div>';
+    html += '        <div style="font-weight:900;font-size:16px;color:#0369a1;">💼 Unit 12: Jobs <span class="badge badge-green" style="font-size:11px;">Mới</span></div>';
+    html += '        <div style="font-size:14px;color:#0c4a6e;font-weight:700;">Hoàn thành <strong>' + u12Prog.completedCount + '</strong> hoạt động • <strong>' + u12Prog.stars + ' ⭐</strong></div>';
+    html += '      </div>';
     html += '    </div>';
     html += '    <div style="display:flex;gap:10px;flex-wrap:wrap;">';
-    html += '      <button class="btn btn-outline btn-sm" data-nav="results">📊 Xem bảng Kết quả học tập</button>';
+    html += '      <button class="btn btn-outline btn-sm" data-nav-tab="results">📊 Xem bảng Kết quả học tập</button>';
     html += '      <button class="btn btn-soft btn-sm" id="home-open-ipad-btn">📱 Mở trên iPad</button>';
     html += '    </div>';
     html += '  </div>';
@@ -69,7 +86,7 @@
         html += '    <div class="unit-card-top">';
         html += '      <span class="unit-num-pill">' + (u.isReview ? u.title : 'Unit ' + u.number) + '</span>';
         if (u.available) {
-          html += '      <span class="badge badge-green">✅ Đã mở bài học & bài tập</span>';
+          html += '      <span class="badge badge-green">✅ Đã mở bài học &amp; bài tập</span>';
         } else {
           html += '      <span class="badge badge-gray">⏳ Sẽ bổ sung sau</span>';
         }
@@ -89,8 +106,11 @@
         html += '  </div>';
         html += '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">';
         if (u.available) {
-          html += '    <button class="btn btn-primary" style="flex:1;" data-nav="unit11">📖 Vào học ngay</button>';
-          html += '    <button class="btn btn-orange" style="flex:1;" data-nav="practice">🎮 Luyện tập</button>';
+          html += '    <button class="btn btn-primary" style="flex:1;" data-nav-tab="lesson" data-nav-unit="' + u.id + '">📖 Vào học ngay</button>';
+          if (u.id === 'unit11') {
+            html += '    <button class="btn btn-soft" style="flex:1;" data-nav-tab="lesson" data-nav-unit="unit11" data-nav-subtab="flashcards">📚 Từ vựng Quizlet</button>';
+          }
+          html += '    <button class="btn btn-orange" style="flex:1;" data-nav-tab="practice" data-nav-unit="' + u.id + '">🎮 Luyện tập</button>';
         } else {
           html += '    <button class="btn btn-outline btn-sm" style="width:100%;" disabled>Nội dung đang chờ bổ sung</button>';
         }
@@ -104,10 +124,13 @@
 
     container.innerHTML = html;
 
-    container.querySelectorAll('[data-nav]').forEach(function (btn) {
+    container.querySelectorAll('[data-nav-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         App.Audio.playClick();
-        ctx.navigate(btn.getAttribute('data-nav'));
+        const tab = btn.getAttribute('data-nav-tab');
+        const unit = btn.getAttribute('data-nav-unit');
+        const subtab = btn.getAttribute('data-nav-subtab');
+        ctx.navigate(tab, unit, subtab);
       });
     });
 

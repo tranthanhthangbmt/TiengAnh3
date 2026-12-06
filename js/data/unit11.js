@@ -10,26 +10,203 @@
     vnSubtitle: 'Gia đình của tôi (SGK Tr. 6–11 & SBT Tr. 52–55)',
     vocabulary: {
       family: [
-        { word: 'mother', ipa: '/ˈmʌðə/', meaning: 'mẹ', emoji: '👩', img: 'assets/unit11/l1_act2_mother.png', example: "It's my mother." },
-        { word: 'father', ipa: '/ˈfɑːðə/', meaning: 'bố', emoji: '👨', img: 'assets/unit11/l1_act2_father.png', example: "It's my father." },
-        { word: 'brother', ipa: '/ˈbrʌðə/', meaning: 'anh trai / em trai', emoji: '👦', img: 'assets/unit11/l1_act2_brother.png', example: "It's my brother." },
-        { word: 'sister', ipa: '/ˈsɪstə/', meaning: 'chị gái / em gái', emoji: '👧', img: 'assets/unit11/l1_act2_sister.png', example: "It's my sister." }
+        {
+          word: 'mother',
+          ipa: '/ˈmʌðə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'mẹ',
+          emoji: '👩',
+          img: 'assets/unit11/l1_act2_mother.png',
+          example: "Who's that? – It's my mother.",
+          exampleVn: 'Kia là ai vậy? – Đó là mẹ của mình.',
+          tip: 'Mẹo nhớ: "mo-ther" có âm /ʌ/ (đọc gần "mơ-đờ"), đuôi "-ther" giống father, brother.'
+        },
+        {
+          word: 'father',
+          ipa: '/ˈfɑːðə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'bố',
+          emoji: '👨',
+          img: 'assets/unit11/l1_act2_father.png',
+          example: "Who's this? – It's my father.",
+          exampleVn: 'Đây là ai vậy? – Đó là bố của mình.',
+          tip: 'Mẹo nhớ: Âm "a" kéo dài /ɑː/ (fa-thơ), bắt đầu bằng chữ f.'
+        },
+        {
+          word: 'brother',
+          ipa: '/ˈbrʌðə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'anh trai / em trai',
+          emoji: '👦',
+          img: 'assets/unit11/l1_act2_brother.png',
+          example: "It's my brother. He's eleven years old.",
+          exampleVn: 'Đó là em trai mình. Em ấy 11 tuổi.',
+          tip: 'Mẹo nhớ: Bắt đầu bằng "br-" (giống boy là con trai) và kết thúc "-ther".'
+        },
+        {
+          word: 'sister',
+          ipa: '/ˈsɪstə/',
+          partOfSpeech: 'danh từ',
+          meaning: 'chị gái / em gái',
+          emoji: '👧',
+          img: 'assets/unit11/l1_act2_sister.png',
+          example: "It's my sister. She's twelve years old.",
+          exampleVn: 'Đó là chị gái mình. Chị ấy 12 tuổi.',
+          tip: 'Mẹo nhớ: "sis-ter" đọc gần như "xít-tờ", dùng đại từ "She" (cô ấy/chị ấy).'
+        }
       ],
       numbers: [
-        { num: 11, word: 'eleven', ipa: '/ɪˈlevn/', meaning: 'số mười một (11)' },
-        { num: 12, word: 'twelve', ipa: '/twelv/', meaning: 'số mười hai (12)' },
-        { num: 13, word: 'thirteen', ipa: '/ˌθɜːˈtiːn/', meaning: 'số mười ba (13)' },
-        { num: 14, word: 'fourteen', ipa: '/ˌfɔːˈtiːn/', meaning: 'số mười bốn (14)' },
-        { num: 15, word: 'fifteen', ipa: '/ˌfɪfˈtiːn/', meaning: 'số mười lăm (15)' },
-        { num: 16, word: 'sixteen', ipa: '/ˌsɪksˈtiːn/', meaning: 'số mười sáu (16)' },
-        { num: 17, word: 'seventeen', ipa: '/ˌsevnˈtiːn/', meaning: 'số mười bảy (17)' },
-        { num: 18, word: 'eighteen', ipa: '/ˌeɪˈtiːn/', meaning: 'số mười tám (18)' },
-        { num: 19, word: 'nineteen', ipa: '/ˌnaɪnˈtiːn/', meaning: 'số mười chín (19)' },
-        { num: 20, word: 'twenty', ipa: '/ˈtwenti/', meaning: 'số hai mươi (20)' }
+        {
+          num: 11,
+          word: 'eleven',
+          ipa: '/ɪˈlevn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười một (11)',
+          example: 'My sister is eleven years old.',
+          exampleVn: 'Em gái của mình 11 tuổi.',
+          tip: 'Số 11 đứng riêng là "eleven", nhớ đừng nhầm thành "-teen" nhé!'
+        },
+        {
+          num: 12,
+          word: 'twelve',
+          ipa: '/twelv/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười hai (12)',
+          img: 'assets/unit11/l2_act2_12.png',
+          example: "How old is he? – He's twelve.",
+          exampleVn: 'Anh ấy bao nhiêu tuổi? – Anh ấy 12 tuổi.',
+          tip: 'Rất hay viết nhầm! Số 12 viết là t-w-e-l-v-e (có chữ v và e ở cuối).'
+        },
+        {
+          num: 13,
+          word: 'thirteen',
+          ipa: '/ˌθɜːˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười ba (13)',
+          example: "My brother is thirteen years old.",
+          exampleVn: 'Anh trai của mình 13 tuổi.',
+          tip: 'Từ số 13–19 đều có đuôi "-teen". Không viết "threeteen", phải đổi thành "thirteen"!'
+        },
+        {
+          num: 14,
+          word: 'fourteen',
+          ipa: '/ˌfɔːˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười bốn (14)',
+          img: 'assets/unit11/l2_act2_14.png',
+          example: "How old is she? – She's fourteen.",
+          exampleVn: 'Chị ấy bao nhiêu tuổi? – Chị ấy 14 tuổi.',
+          tip: 'Dễ nhớ: Lấy nguyên số 4 "four" rồi ghép thêm "-teen" → fourteen.'
+        },
+        {
+          num: 15,
+          word: 'fifteen',
+          ipa: '/ˌfɪfˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười lăm (15)',
+          example: "He's fifteen years old.",
+          exampleVn: 'Anh ấy mười lăm tuổi.',
+          tip: 'Bẫy chính tả kinh điển! Phải viết "fifteen" (f-i-f-t-e-e-n), KHÔNG viết fiveteen.'
+        },
+        {
+          num: 16,
+          word: 'sixteen',
+          ipa: '/ˌsɪksˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười sáu (16)',
+          example: "My sister is sixteen years old.",
+          exampleVn: 'Chị gái mình 16 tuổi.',
+          tip: 'Dễ nhớ: Ghép số 6 "six" + "-teen" → sixteen.'
+        },
+        {
+          num: 17,
+          word: 'seventeen',
+          ipa: '/ˌsevnˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười bảy (17)',
+          example: "He's seventeen. How about your brother?",
+          exampleVn: 'Anh ấy 17 tuổi. Còn anh trai bạn thì sao?',
+          tip: 'Dễ nhớ: Ghép số 7 "seven" + "-teen" → seventeen.'
+        },
+        {
+          num: 18,
+          word: 'eighteen',
+          ipa: '/ˌeɪˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười tám (18)',
+          img: 'assets/unit11/l2_act2_18.png',
+          example: "How old is he? – He's eighteen years old.",
+          exampleVn: 'Anh ấy bao nhiêu tuổi? – Anh ấy 18 tuổi.',
+          tip: 'Cẩn thận chữ "t"! Số "eight" đã có sẵn t rồi nên chỉ cần viết 1 chữ t: eighteen (e-i-g-h-t-e-e-n).'
+        },
+        {
+          num: 19,
+          word: 'nineteen',
+          ipa: '/ˌnaɪnˈtiːn/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số mười chín (19)',
+          img: 'assets/unit11/l2_act2_19.png',
+          example: "How old is she? – She's nineteen years old.",
+          exampleVn: 'Chị ấy bao nhiêu tuổi? – Chị ấy 19 tuổi.',
+          tip: 'Dễ nhớ: Lấy số 9 "nine" (giữ nguyên chữ e) + "-teen" → nineteen.'
+        },
+        {
+          num: 20,
+          word: 'twenty',
+          ipa: '/ˈtwenti/',
+          partOfSpeech: 'số đếm',
+          meaning: 'số hai mươi (20)',
+          img: 'assets/unit11/sbt_a3_cake20.png',
+          example: 'My brother is twenty years old.',
+          exampleVn: 'Anh trai của mình 20 tuổi.',
+          tip: 'Số 20 kết thúc bằng "-ty" (twenty), không còn là "-teen" nữa!'
+        }
       ],
       extras: [
-        { word: 'old', ipa: '/əʊld/', meaning: '(bao nhiêu) tuổi; cũ', emoji: '🎂', example: 'How old is your brother?' },
-        { word: 'sure', ipa: '/ʃʊə/', meaning: 'chắc chắn', emoji: '🤔', example: 'Are you sure?' }
+        {
+          word: 'family',
+          ipa: '/ˈfæməli/',
+          partOfSpeech: 'danh từ',
+          meaning: 'gia đình',
+          emoji: '👨‍👩‍👧‍👦',
+          img: 'assets/unit11/l3_act6_family.png',
+          example: 'This is a photo of my family.',
+          exampleVn: 'Đây là bức ảnh gia đình của mình.',
+          tip: 'Từ khóa chủ đề Unit 11! Gồm father, mother, brother, sister...'
+        },
+        {
+          word: 'old',
+          ipa: '/əʊld/',
+          partOfSpeech: 'tính từ',
+          meaning: '(bao nhiêu) tuổi; cũ / già',
+          emoji: '🎂',
+          img: 'assets/unit11/l2_act1_a.png',
+          example: 'How old is your sister?',
+          exampleVn: 'Chị/Em gái của bạn bao nhiêu tuổi?',
+          tip: 'Chứa âm "o" /əʊ/ trong phần Phonics Lesson 3. Dùng trong mẫu câu "How old...?"'
+        },
+        {
+          word: 'sure',
+          ipa: '/ʃʊə/',
+          partOfSpeech: 'tính từ / thán từ',
+          meaning: 'chắc chắn / sẵn lòng',
+          emoji: '🤔',
+          img: 'assets/unit11/l2_act1_b.png',
+          example: "Are you sure? – Yes, I'm sure.",
+          exampleVn: 'Bạn có chắc không? – Có, mình chắc chắn mà.',
+          tip: 'Chứa âm "ure" /ʊə/ trong Phonics Lesson 3. Đọc là /ʃʊə/ (gần giống "sua").'
+        },
+        {
+          word: 'years old',
+          ipa: '/jɪəz əʊld/',
+          partOfSpeech: 'cụm từ',
+          meaning: 'tuổi (đứng sau số tuổi)',
+          emoji: '🎈',
+          img: 'assets/unit11/sbt_e1_brother20.png',
+          example: "She's twelve years old.",
+          exampleVn: 'Cô bé mười hai tuổi.',
+          tip: 'Từ 2 tuổi trở lên nhớ thêm chữ "s" ở cuối "years": years old!'
+        }
       ]
     },
 

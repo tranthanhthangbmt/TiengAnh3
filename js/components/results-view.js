@@ -4,6 +4,7 @@
   const App = (global.English3App = global.English3App || {});
 
   const state = {
+    filterUnit: 'ALL',
     filterMode: 'ALL',
     filterLesson: 'ALL',
     searchText: '',
@@ -113,28 +114,45 @@
     });
     const completedUnique = Object.keys(uniqueKeys).length;
 
-    const lessonStats = [
-      { label: 'Lesson 1 (Who\'s this / that?)', match: 'Lesson 1', color: '#0ea5e9' },
+    function computeUnitStats(unitMatch, defs) {
+      return defs.map(function (st) {
+        const matched = records.filter(function (r) {
+          const uStr = r.unit || 'Unit 11: My family';
+          if (uStr.indexOf(unitMatch) === -1) return false;
+          return Array.isArray(st.match) ? st.match.indexOf(r.lesson) !== -1 : r.lesson === st.match;
+        });
+        const avg = matched.length
+          ? Math.round(matched.reduce(function (a, b) { return a + Number(b.percentage || 0); }, 0) / matched.length)
+          : 0;
+        return { label: st.label, count: matched.length, avg: avg, color: st.color };
+      });
+    }
+
+    const u11Stats = computeUnitStats('Unit 11', [
+      { label: "Lesson 1 (Who's this / that?)", match: 'Lesson 1', color: '#0ea5e9' },
       { label: 'Lesson 2 (Tuổi & Số 11–20)', match: 'Lesson 2', color: '#f97316' },
       { label: 'Lesson 3 (Ngữ âm, Đọc & Viết)', match: 'Lesson 3', color: '#8b5cf6' },
       { label: 'Sách Bài Tập (SBT Unit 11)', match: 'Sách Bài Tập Unit 11', color: '#ec4899' },
+      { label: 'Quizlet Từ vựng Unit 11', match: 'Từ vựng Quizlet Unit 11', color: '#6366f1' },
       { label: 'Luyện tập & Kiểm tra Unit 11', match: ['Luyện tập Unit 11', 'Kiểm tra Unit 11'], color: '#10b981' }
-    ].map(function (st) {
-      const matched = records.filter(function (r) {
-        return Array.isArray(st.match) ? st.match.indexOf(r.lesson) !== -1 : r.lesson === st.match;
-      });
-      const avg = matched.length
-        ? Math.round(matched.reduce(function (a, b) { return a + Number(b.percentage || 0); }, 0) / matched.length)
-        : 0;
-      return { label: st.label, count: matched.length, avg: avg, color: st.color };
-    });
+    ]);
+
+    const u12Stats = computeUnitStats('Unit 12', [
+      { label: "Lesson 1 (What's his / her job?)", match: 'Lesson 1', color: '#0ea5e9' },
+      { label: 'Lesson 2 (Is he / she ...?)', match: 'Lesson 2', color: '#f97316' },
+      { label: 'Lesson 3 (er/or, Đọc & Dự án)', match: 'Lesson 3', color: '#8b5cf6' },
+      { label: 'Sách Bài Tập (SBT Unit 12)', match: 'Sách Bài Tập Unit 12', color: '#ec4899' },
+      { label: 'Luyện tập & Kiểm tra Unit 12', match: ['Luyện tập Unit 12', 'Kiểm tra Unit 12'], color: '#10b981' }
+    ]);
 
     const filtered = records.filter(function (r) {
+      const unitStr = r.unit || 'Unit 11: My family';
+      if (state.filterUnit !== 'ALL' && unitStr.indexOf(state.filterUnit) === -1) return false;
       if (state.filterMode !== 'ALL' && r.mode !== state.filterMode) return false;
       if (state.filterLesson !== 'ALL' && r.lesson !== state.filterLesson) return false;
       if (state.searchText) {
         const q = state.searchText.toLowerCase();
-        const hay = [r.studentName, r.lesson, r.activityName, r.details, r.device].join(' ').toLowerCase();
+        const hay = [r.studentName, unitStr, r.lesson, r.activityName, r.details, r.device].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -179,31 +197,41 @@
     html += '  <div class="kpi-card"><div class="kpi-val">' + totalAttempts + '</div><div class="kpi-label">Tổng lượt học & làm bài</div></div>';
     html += '  <div class="kpi-card"><div class="kpi-val" style="color:#16a34a;">' + avgPct + '%</div><div class="kpi-label">Điểm trung bình bài tập</div></div>';
     html += '  <div class="kpi-card"><div class="kpi-val" style="color:#eab308;">' + totalStars + ' ⭐</div><div class="kpi-label">Tổng số sao đạt được</div></div>';
-    html += '  <div class="kpi-card"><div class="kpi-val" style="color:#8b5cf6;">' + completedUnique + '</div><div class="kpi-label">Hoạt động Unit 11 đã qua</div></div>';
+    html += '  <div class="kpi-card"><div class="kpi-val" style="color:#8b5cf6;">' + completedUnique + '</div><div class="kpi-label">Hoạt động đã hoàn thành</div></div>';
     html += '  <div class="kpi-card"><div class="kpi-val" style="color:#f97316;font-size:24px;">' + formatDuration(totalSeconds) + '</div><div class="kpi-label">Tổng thời gian học</div></div>';
     html += '</section>';
 
-    // Skill mastery bars
-    html += '<section class="card">';
-    html += '  <h3 style="margin:0 0 12px;font-size:18px;font-weight:900;color:#0369a1;">📈 Mức độ nắm vững Unit 11: My family</h3>';
-    html += '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">';
-    lessonStats.forEach(function (st) {
-      html += '<div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px;">';
-      html += '  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px;">';
-      html += '    <span>' + st.label + '</span>';
-      html += '    <span style="color:' + st.color + ';">' + (st.count ? st.avg + '% (' + st.count + ' lượt)' : 'Chưa có') + '</span>';
-      html += '  </div>';
-      html += '  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + st.avg + '%;background:' + st.color + ';"></div></div>';
-      html += '</div>';
-    });
-    html += '  </div>';
-    html += '</section>';
+    function renderMasterySection(title, stats) {
+      let sHtml = '<section class="card">';
+      sHtml += '  <h3 style="margin:0 0 12px;font-size:18px;font-weight:900;color:#0369a1;">' + title + '</h3>';
+      sHtml += '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">';
+      stats.forEach(function (st) {
+        sHtml += '<div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px;">';
+        sHtml += '  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px;gap:6px;">';
+        sHtml += '    <span>' + st.label + '</span>';
+        sHtml += '    <span style="color:' + st.color + ';white-space:nowrap;">' + (st.count ? st.avg + '% (' + st.count + ' lượt)' : 'Chưa có') + '</span>';
+        sHtml += '  </div>';
+        sHtml += '  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + st.avg + '%;background:' + st.color + ';"></div></div>';
+        sHtml += '</div>';
+      });
+      sHtml += '  </div>';
+      sHtml += '</section>';
+      return sHtml;
+    }
+
+    html += renderMasterySection('💼 Mức độ nắm vững Unit 12: Jobs', u12Stats);
+    html += renderMasterySection('📈 Mức độ nắm vững Unit 11: My family', u11Stats);
 
     // Filter + Detailed Results Table
     html += '<section class="card">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">';
-    html += '    <h3 style="margin:0;font-size:18px;font-weight:900;color:#0f172a;">📝 Bảng chi tiết bài đã học & luyện tập (' + filtered.length + ')</h3>';
+    html += '    <h3 style="margin:0;font-size:18px;font-weight:900;color:#0f172a;">📝 Bảng chi tiết bài đã học &amp; luyện tập (' + filtered.length + ')</h3>';
     html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">';
+    html += '      <select class="text-input" style="width:auto;min-height:40px;padding:6px 10px;font-size:14px;" id="res-filter-unit">';
+    html += '        <option value="ALL"' + (state.filterUnit === 'ALL' ? ' selected' : '') + '>Tất cả Unit</option>';
+    html += '        <option value="Unit 12"' + (state.filterUnit === 'Unit 12' ? ' selected' : '') + '>Unit 12: Jobs</option>';
+    html += '        <option value="Unit 11"' + (state.filterUnit === 'Unit 11' ? ' selected' : '') + '>Unit 11: My family</option>';
+    html += '      </select>';
     html += '      <select class="text-input" style="width:auto;min-height:40px;padding:6px 10px;font-size:14px;" id="res-filter-mode">';
     html += '        <option value="ALL"' + (state.filterMode === 'ALL' ? ' selected' : '') + '>Tất cả hình thức</option>';
     html += '        <option value="Học"' + (state.filterMode === 'Học' ? ' selected' : '') + '>Học</option>';
@@ -221,19 +249,20 @@
     html += '  </div>';
 
     if (!filtered.length) {
-      html += '<div class="feedback-box info" style="text-align:center;">Chưa có dữ liệu học tập nào khớp bộ lọc. Bé hãy vào <strong>Unit 11</strong> học hoặc chơi ở mục <strong>Luyện tập</strong> để ghi nhận kết quả đầu tiên nhé!</div>';
+      html += '<div class="feedback-box info" style="text-align:center;">Chưa có dữ liệu học tập nào khớp bộ lọc. Bé hãy vào <strong>Unit 11 / Unit 12</strong> học hoặc chơi ở mục <strong>Luyện tập</strong> để ghi nhận kết quả đầu tiên nhé!</div>';
     } else {
       html += '<div class="table-wrap"><table class="results-table">';
       html += '<thead><tr>';
-      html += '  <th>Thời gian</th><th>Học sinh</th><th>Phần & Hoạt động</th><th>Hình thức</th><th>Điểm / Sao</th><th>Chi tiết bài làm</th><th>Thiết bị & Sheet</th>';
+      html += '  <th>Thời gian</th><th>Học sinh</th><th>Unit / Phần / Hoạt động</th><th>Hình thức</th><th>Điểm / Sao</th><th>Chi tiết bài làm</th><th>Thiết bị &amp; Sheet</th>';
       html += '</tr></thead><tbody>';
       filtered.forEach(function (r) {
+        const unitLabel = r.unit || 'Unit 11: My family';
         const modeBadge = r.mode === 'Kiểm tra' ? 'badge-pink' : (r.mode === 'Luyện tập' ? 'badge-orange' : 'badge-blue');
         const scoreColor = r.percentage >= 85 ? '#16a34a' : (r.percentage >= 60 ? '#d97706' : '#dc2626');
         html += '<tr>';
         html += '  <td style="white-space:nowrap;"><div><strong>' + ctx.escapeHtml(r.vnTime || '') + '</strong></div><div style="font-size:12px;color:#64748b;">⏱ ' + formatDuration(r.durationSeconds) + '</div></td>';
         html += '  <td><strong>' + ctx.escapeHtml(r.studentName || 'Cherry') + '</strong></td>';
-        html += '  <td><div style="font-size:12px;color:#64748b;font-weight:800;">' + ctx.escapeHtml(r.lesson) + '</div><div style="font-weight:800;">' + ctx.escapeHtml(r.activityName) + '</div></td>';
+        html += '  <td><div style="font-size:12px;color:#0284c7;font-weight:800;">' + ctx.escapeHtml(unitLabel) + ' • ' + ctx.escapeHtml(r.lesson) + '</div><div style="font-weight:800;">' + ctx.escapeHtml(r.activityName) + '</div></td>';
         html += '  <td><span class="badge ' + modeBadge + '">' + ctx.escapeHtml(r.mode) + '</span></td>';
         html += '  <td style="white-space:nowrap;"><div style="font-weight:900;color:' + scoreColor + ';">' + r.score + '/' + r.maxScore + ' (' + r.percentage + '%)</div><div>' + '⭐'.repeat(r.stars || 0) + '</div></td>';
         html += '  <td style="max-width:300px;font-size:13px;color:#334155;">' + ctx.escapeHtml(r.details || '—') + '</td>';
@@ -273,6 +302,11 @@
     container.querySelector('#res-export-csv-btn').addEventListener('click', function () {
       App.Audio.playClick();
       App.Sync.exportCsv(filtered);
+    });
+
+    container.querySelector('#res-filter-unit').addEventListener('change', function (e) {
+      state.filterUnit = e.target.value;
+      render(container, ctx);
     });
 
     container.querySelector('#res-filter-mode').addEventListener('change', function (e) {
