@@ -2,11 +2,12 @@
   'use strict';
 
   const App = (global.English3App = global.English3App || {});
+  const AUDIO_DIR = 'TIENG ANH 03 - Sach Giao Khoa Audio/Tieng Anh 03 - Global Success - Tap 2/';
 
   App.UNIT11 = {
     id: 'unit11',
     unitLabel: 'Unit 11: My family',
-    vnSubtitle: 'Gia đình của tôi (Trang 6–11 SGK)',
+    vnSubtitle: 'Gia đình của tôi (SGK Tr. 6–11 & SBT Tr. 52–55)',
     vocabulary: {
       family: [
         { word: 'mother', ipa: '/ˈmʌðə/', meaning: 'mẹ', emoji: '👩', img: 'assets/unit11/l1_act2_mother.png', example: "It's my mother." },
@@ -37,7 +38,7 @@
         id: 'lesson1',
         title: 'Lesson 1',
         vnTitle: 'Hỏi về thành viên trong gia đình (Who\'s this / that?)',
-        pages: 'Trang 6 – 7',
+        pages: 'SGK Tr. 6–7',
         grammarTip: {
           title: 'Ghi nhớ nhanh Lesson 1',
           points: [
@@ -49,7 +50,9 @@
         activities: {
           act1: {
             title: '1. Look, listen and repeat',
-            vnTitle: 'Nhìn, nghe và nhắc lại (Track 2)',
+            vnTitle: 'Nhìn, nghe và nhắc lại (Audio chuẩn Track 2)',
+            audioSrc: AUDIO_DIR + 'Track 2.mp3',
+            trackLabel: 'Track 2 – SGK Tập 2',
             scenes: [
               {
                 label: 'a',
@@ -73,14 +76,16 @@
           },
           act2: {
             title: '2. Listen, point and say',
-            vnTitle: 'Nghe, chỉ và nói (Track 3)',
+            vnTitle: 'Nghe, chỉ và nói (Audio chuẩn Track 3)',
+            audioSrc: AUDIO_DIR + 'Track 3.mp3',
+            trackLabel: 'Track 3 – SGK Tập 2',
             patternQ: "Who's this / that?",
             patternA: "It's my ___.",
             cards: [
-              { label: 'a', word: 'mother', ipa: '/ˈmʌðə/', vn: 'mẹ', img: 'assets/unit11/l1_act2_mother.png', q: "Who's this?", a: "It's my mother." },
+              { label: 'a', word: 'mother', ipa: '/ˈmʌðə/', vn: 'mẹ', img: 'assets/unit11/l1_act2_mother.png', q: "Who's that?", a: "It's my mother." },
               { label: 'b', word: 'father', ipa: '/ˈfɑːðə/', vn: 'bố', img: 'assets/unit11/l1_act2_father.png', q: "Who's this?", a: "It's my father." },
               { label: 'c', word: 'brother', ipa: '/ˈbrʌðə/', vn: 'anh / em trai', img: 'assets/unit11/l1_act2_brother.png', q: "Who's that?", a: "It's my brother." },
-              { label: 'd', word: 'sister', ipa: '/ˈsɪstə/', vn: 'chị / em gái', img: 'assets/unit11/l1_act2_sister.png', q: "Who's that?", a: "It's my sister." }
+              { label: 'd', word: 'sister', ipa: '/ˈsɪstə/', vn: 'chị / em gái', img: 'assets/unit11/l1_act2_sister.png', q: "Who's this?", a: "It's my sister." }
             ]
           },
           act3: {
@@ -96,37 +101,39 @@
           },
           act4: {
             title: '4. Listen and tick',
-            vnTitle: 'Nghe và đánh dấu tick (Track 4 – Chấm điểm ngay)',
+            vnTitle: 'Nghe Track 4 chuẩn SGK và đánh dấu tick (Chấm điểm ngay)',
+            audioSrc: AUDIO_DIR + 'Track 4.mp3',
+            trackLabel: 'Track 4 – Listen and tick',
             questions: [
               {
                 id: 'l1_q1',
-                prompt: 'Câu 1: Bấm loa để nghe và chọn hình đúng (a hoặc b)',
+                prompt: 'Câu 1: Chọn hình đúng (a hoặc b)',
                 audioLines: [
                   { text: "Who's this?", voiceVariant: 'A' },
                   { text: "It's my father.", voiceVariant: 'B' }
                 ],
-                transcript: "A: Who's this? — B: It's my father.",
+                transcript: "1. Who's this? — It's my father.",
                 answer: 'a',
                 options: [
                   { key: 'a', img: 'assets/unit11/l1_act4_1a.png', caption: 'father (bố)' },
                   { key: 'b', img: 'assets/unit11/l1_act4_1b.png', caption: 'brother (anh/em trai)' }
                 ],
-                explain: "Trong đoạn nghe có câu 'It's my father.' (Đó là bố của mình) → chọn hình a."
+                explain: "Audio đọc: 'Who's this? – It's my father.' → chọn hình a."
               },
               {
                 id: 'l1_q2',
-                prompt: 'Câu 2: Bấm loa để nghe và chọn hình đúng (a hoặc b)',
+                prompt: 'Câu 2: Chọn hình đúng (a hoặc b)',
                 audioLines: [
                   { text: "Who's that?", voiceVariant: 'A' },
                   { text: "It's my sister.", voiceVariant: 'B' }
                 ],
-                transcript: "A: Who's that? — B: It's my sister.",
+                transcript: "2. Who's that? — It's my sister.",
                 answer: 'b',
                 options: [
                   { key: 'a', img: 'assets/unit11/l1_act4_2a.png', caption: 'mother (mẹ)' },
                   { key: 'b', img: 'assets/unit11/l1_act4_2b.png', caption: 'sister (em gái)' }
                 ],
-                explain: "Trong đoạn nghe có câu 'It's my sister.' (Đó là em gái của mình) → chọn hình b."
+                explain: "Audio đọc: 'Who's that? – It's my sister.' → chọn hình b."
               }
             ]
           },
@@ -179,7 +186,9 @@
           },
           act6: {
             title: "6. Let's sing: My family",
-            vnTitle: 'Cùng hát bài "My family" (Track 5)',
+            vnTitle: 'Cùng hát bài "My family" (Nhạc & giọng hát chuẩn Track 5)',
+            audioSrc: AUDIO_DIR + 'Track 5.mp3',
+            trackLabel: 'Track 5 – Bài hát My family',
             songTitle: 'My family',
             imgs: ['assets/unit11/l1_act6_kids.png', 'assets/unit11/l1_act6_parents.png'],
             stanzas: [
@@ -206,7 +215,7 @@
         id: 'lesson2',
         title: 'Lesson 2',
         vnTitle: 'Hỏi và trả lời về tuổi (Số 11 – 20)',
-        pages: 'Trang 8 – 9',
+        pages: 'SGK Tr. 8–9',
         grammarTip: {
           title: 'Ghi nhớ nhanh Lesson 2',
           points: [
@@ -219,7 +228,9 @@
         activities: {
           act1: {
             title: '1. Look, listen and repeat',
-            vnTitle: 'Nhìn, nghe và nhắc lại (Track 6)',
+            vnTitle: 'Nhìn, nghe và nhắc lại (Audio chuẩn Track 6)',
+            audioSrc: AUDIO_DIR + 'Track 6.mp3',
+            trackLabel: 'Track 6 – SGK Tập 2',
             scenes: [
               {
                 label: 'a',
@@ -245,7 +256,9 @@
           },
           act2: {
             title: '2. Listen, point and say',
-            vnTitle: 'Nghe, chỉ và nói các số 11 – 20 (Track 7)',
+            vnTitle: 'Nghe, chỉ và nói các số 11 – 20 (Audio chuẩn Track 7)',
+            audioSrc: AUDIO_DIR + 'Track 7.mp3',
+            trackLabel: 'Track 7 – SGK Tập 2',
             patternQ: 'How old is he / she?',
             patternA: "He's / She's ___.",
             cards: [
@@ -268,50 +281,52 @@
           },
           act4: {
             title: '4. Listen and number',
-            vnTitle: 'Nghe và đánh số 1 – 4 cho đúng bức tranh (Track 8)',
+            vnTitle: 'Nghe Track 8 chuẩn SGK và đánh số 1 – 4 cho đúng bức tranh',
+            audioSrc: AUDIO_DIR + 'Track 8.mp3',
+            trackLabel: 'Track 8 – Listen and number',
             audioItems: [
               {
                 num: 1,
                 targetKey: 'a',
                 lines: [
-                  { text: 'How old is your sister?', voiceVariant: 'A' },
-                  { text: "She's eleven years old.", voiceVariant: 'B' }
+                  { text: 'How old is she?', voiceVariant: 'A' },
+                  { text: "She's thirteen.", voiceVariant: 'B' }
                 ],
-                transcript: "1. How old is your sister? — She's eleven years old."
+                transcript: "1. How old is she? — She's thirteen. (13 tuổi → Tranh a)"
               },
               {
                 num: 2,
                 targetKey: 'd',
                 lines: [
                   { text: 'How old is your brother?', voiceVariant: 'A' },
-                  { text: "He's nineteen years old.", voiceVariant: 'B' }
+                  { text: "He's twenty.", voiceVariant: 'B' }
                 ],
-                transcript: "2. How old is your brother? — He's nineteen years old."
+                transcript: "2. How old is your brother? — He's twenty. (20 tuổi → Tranh d)"
               },
               {
                 num: 3,
-                targetKey: 'c',
+                targetKey: 'b',
                 lines: [
-                  { text: 'How old is he?', voiceVariant: 'A' },
-                  { text: "He's twelve years old.", voiceVariant: 'B' }
+                  { text: 'How old is your sister?', voiceVariant: 'A' },
+                  { text: "She's eighteen.", voiceVariant: 'B' }
                 ],
-                transcript: "3. How old is he? — He's twelve years old."
+                transcript: "3. How old is your sister? — She's eighteen. (18 tuổi → Tranh b)"
               },
               {
                 num: 4,
-                targetKey: 'b',
+                targetKey: 'c',
                 lines: [
-                  { text: 'How old is she?', voiceVariant: 'A' },
-                  { text: "She's eighteen years old.", voiceVariant: 'B' }
+                  { text: 'How old is he?', voiceVariant: 'A' },
+                  { text: "He's fourteen.", voiceVariant: 'B' }
                 ],
-                transcript: "4. How old is she? — She's eighteen years old."
+                transcript: "4. How old is he? — He's fourteen. (14 tuổi → Tranh c)"
               }
             ],
             pictures: [
-              { key: 'a', img: 'assets/unit11/l2_act4_a.png', caption: 'Bạn gái áo vàng (11 tuổi)', correctNum: 1 },
-              { key: 'b', img: 'assets/unit11/l2_act4_b.png', caption: 'Chị gái áo kẻ (18 tuổi)', correctNum: 4 },
-              { key: 'c', img: 'assets/unit11/l2_act4_c.png', caption: 'Bạn trai áo xám (12 tuổi)', correctNum: 3 },
-              { key: 'd', img: 'assets/unit11/l2_act4_d.png', caption: 'Anh trai áo sơ mi trắng (19 tuổi)', correctNum: 2 }
+              { key: 'a', img: 'assets/unit11/l2_act4_a.png', caption: 'Bạn gái áo vàng (13 tuổi)', correctNum: 1 },
+              { key: 'b', img: 'assets/unit11/l2_act4_b.png', caption: 'Chị gái áo kẻ (18 tuổi)', correctNum: 3 },
+              { key: 'c', img: 'assets/unit11/l2_act4_c.png', caption: 'Bạn trai áo xám (14 tuổi)', correctNum: 4 },
+              { key: 'd', img: 'assets/unit11/l2_act4_d.png', caption: 'Anh trai sơ mi trắng (20 tuổi)', correctNum: 2 }
             ]
           },
           act5: {
@@ -377,7 +392,7 @@
         id: 'lesson3',
         title: 'Lesson 3',
         vnTitle: 'Ngữ âm (o / ure), Đọc hiểu & Dự án gia đình',
-        pages: 'Trang 10 – 11',
+        pages: 'SGK Tr. 10–11',
         grammarTip: {
           title: 'Ngữ âm trọng tâm Lesson 3',
           points: [
@@ -388,7 +403,9 @@
         activities: {
           act1: {
             title: '1. Listen and repeat',
-            vnTitle: 'Nghe và nhắc lại ngữ âm (Track 9)',
+            vnTitle: 'Nghe và nhắc lại ngữ âm (Audio chuẩn Track 9)',
+            audioSrc: AUDIO_DIR + 'Track 9.mp3',
+            trackLabel: 'Track 9 – Ngữ âm Lesson 3',
             phonics: [
               { sound: 'o', ipa: '/əʊ/', word: 'old', highlight: 'o', sentence: 'How old is your brother?', vn: 'Anh/em trai của bạn bao nhiêu tuổi?' },
               { sound: 'ure', ipa: '/ʊə/', word: 'sure', highlight: 'ure', sentence: 'Are you sure?', vn: 'Bạn có chắc không?' }
@@ -396,37 +413,41 @@
           },
           act2: {
             title: '2. Listen and circle',
-            vnTitle: 'Nghe và khoanh tròn đáp án đúng (Track 10)',
+            vnTitle: 'Nghe Track 10 chuẩn SGK và khoanh tròn đáp án đúng',
+            audioSrc: AUDIO_DIR + 'Track 10.mp3',
+            trackLabel: 'Track 10 – Listen and circle',
             questions: [
               {
                 id: 'l3_q1',
                 num: 1,
-                audioText: 'Are you sure?',
+                audioText: "I'm ten years old.",
                 options: [
                   { key: 'a', text: "I'm ten years old." },
                   { key: 'b', text: "I'm sure." },
                   { key: 'c', text: 'Are you sure?' }
                 ],
-                answer: 'c',
-                explain: 'Âm thanh đọc câu hỏi "Are you sure?" → chọn c.'
+                answer: 'a',
+                explain: 'Audio Track 10 câu 1 đọc: "I\'m ten years old." → chọn a.'
               },
               {
                 id: 'l3_q2',
                 num: 2,
-                audioText: "I'm fourteen years old.",
+                audioText: 'Are you sure?',
                 options: [
                   { key: 'a', text: 'Are you sure?' },
                   { key: 'b', text: "I'm fourteen years old." },
                   { key: 'c', text: "I'm twelve years old." }
                 ],
-                answer: 'b',
-                explain: 'Âm thanh đọc "I\'m fourteen years old." (14 tuổi) → chọn b.'
+                answer: 'a',
+                explain: 'Audio Track 10 câu 2 đọc: "Are you sure?" → chọn a.'
               }
             ]
           },
           act3: {
             title: "3. Let's chant",
-            vnTitle: 'Đọc vè theo nhịp (Track 11)',
+            vnTitle: 'Đọc vè theo nhịp (Nhạc nhịp chuẩn Track 11)',
+            audioSrc: AUDIO_DIR + 'Track 11.mp3',
+            trackLabel: 'Track 11 – Let\'s chant',
             img: 'assets/unit11/l3_act3_chant.png',
             stanzas: [
               [
@@ -481,6 +502,166 @@
         }
       }
     ],
+
+    workbook: {
+      title: 'Sách Bài Tập – Unit 11: My family',
+      pages: 'SBT Trang 52–55 (Có đáp án chuẩn Tr. 112)',
+      a1: {
+        title: 'A1. Complete and say',
+        vnTitle: 'Chọn âm "o" hoặc "ure" điền vào chỗ trống và đọc to',
+        choices: ['o', 'ure'],
+        items: [
+          { id: 'a1_a', label: 'a', prefix: 's', suffix: '', answer: 'ure', fullWord: 'sure', vn: 'chắc chắn' },
+          { id: 'a1_b', label: 'b', prefix: '', suffix: 'ld', answer: 'o', fullWord: 'old', vn: 'tuổi; cũ' }
+        ]
+      },
+      a2: {
+        title: 'A2. Look, write and read',
+        vnTitle: 'Sắp xếp lại các chữ cái bị xáo trộn thành từ chỉ người thân đúng',
+        items: [
+          { id: 'a2_1', num: 1, scrambled: 'm o e r t h', img: 'assets/unit11/sbt_a2_mother.png', hint: 'Bắt đầu bằng m...', answer: 'mother', vn: 'mẹ' },
+          { id: 'a2_2', num: 2, scrambled: 'i s t r e s', img: 'assets/unit11/sbt_a2_sister.png', hint: 'Bắt đầu bằng s...', answer: 'sister', vn: 'chị / em gái' },
+          { id: 'a2_3', num: 3, scrambled: 'r o t h e r b', img: 'assets/unit11/sbt_a2_brother.png', hint: 'Bắt đầu bằng b...', answer: 'brother', vn: 'anh / em trai' },
+          { id: 'a2_4', num: 4, scrambled: 't h f a e r', img: 'assets/unit11/sbt_a2_father.png', hint: 'Bắt đầu bằng f...', answer: 'father', vn: 'bố' }
+        ]
+      },
+      a3: {
+        title: 'A3. Look, complete and read',
+        vnTitle: 'Nhìn số nến trên bánh sinh nhật trong SBT (Tr. 52) và điền số tuổi bằng tiếng Anh',
+        wordBank: ['twenty', 'twelve', 'fourteen', 'eight', 'nine'],
+        items: [
+          { id: 'a3_1', num: 1, prefix: 'My brother is ', suffix: ' years old.', img: 'assets/unit11/sbt_a3_cake20.png', answer: 'twenty', freeChoice: false },
+          { id: 'a3_2', num: 2, prefix: 'My sister is ', suffix: ' years old.', img: 'assets/unit11/sbt_a3_cake12.png', answer: 'twelve', freeChoice: false },
+          { id: 'a3_3', num: 3, prefix: 'My friend is ', suffix: ' years old.', img: 'assets/unit11/sbt_a3_cake14.png', answer: 'fourteen', freeChoice: false },
+          { id: 'a3_4', num: 4, prefix: "I'm ", suffix: ' years old.', img: 'assets/unit11/sbt_a3_cake_blank.png', answer: 'eight', freeChoice: true, note: 'Tuổi của chính bé (ví dụ: eight / 8)' }
+        ]
+      },
+      b1: {
+        title: 'B1. Read and match',
+        vnTitle: 'Nối vế câu cột trái (1–5) với vế câu cột phải (a–e) cho đúng ngữ pháp',
+        left: [
+          { num: 1, text: "It's", answer: 'd' },
+          { num: 2, text: "Who's", answer: 'a' },
+          { num: 3, text: 'How old', answer: 'e' },
+          { num: 4, text: "He's", answer: 'b' },
+          { num: 5, text: "She's fourteen", answer: 'c' }
+        ],
+        right: [
+          { key: 'a', text: 'that?' },
+          { key: 'b', text: 'twelve years old.' },
+          { key: 'c', text: 'years old.' },
+          { key: 'd', text: 'my sister.' },
+          { key: 'e', text: 'is your brother?' }
+        ]
+      },
+      b2: {
+        title: 'B2. Read and circle',
+        vnTitle: 'Chọn đáp án đúng (a hoặc b) để hoàn thành câu',
+        items: [
+          { id: 'b2_1', num: 1, prompt: '____ old is your sister?', options: [{ key: 'a', text: 'What' }, { key: 'b', text: 'How' }], answer: 'b', explain: 'Cụm hỏi tuổi là "How old".' },
+          { id: 'b2_2', num: 2, prompt: 'She ____ thirteen.', options: [{ key: 'a', text: 'is' }, { key: 'b', text: 'are' }], answer: 'a', explain: 'Chủ ngữ số ít "She" đi với "is".' },
+          { id: 'b2_3', num: 3, prompt: 'How old are ____?', options: [{ key: 'a', text: 'you' }, { key: 'b', text: 'your' }], answer: 'a', explain: 'Mẫu câu chuẩn: "How old are you?" (Bạn bao nhiêu tuổi?).' },
+          { id: 'b2_4', num: 4, prompt: "He's fifteen ____.", options: [{ key: 'a', text: 'years' }, { key: 'b', text: 'years old' }], answer: 'b', explain: 'Diễn đạt tuổi đầy đủ: "fifteen years old".' }
+        ]
+      },
+      b3: {
+        title: 'B3. Make sentences',
+        vnTitle: 'Chạm các cụm từ để sắp xếp thành câu hoàn chỉnh (SBT Tr. 53)',
+        items: [
+          { id: 'b3_1', num: 1, tokens: ['this', "Who's", '?'], answer: "Who's this ?", spoken: "Who's this?" },
+          { id: 'b3_2', num: 2, tokens: ['my', "It's", 'father', '.'], answer: "It's my father .", spoken: "It's my father." },
+          { id: 'b3_3', num: 3, tokens: ['How old', 'is', 'brother', 'your', '?'], answer: 'How old is your brother ?', spoken: 'How old is your brother?' },
+          { id: 'b3_4', num: 4, tokens: ['fourteen', 'My sister', 'is', 'years old', '.'], answer: 'My sister is fourteen years old .', spoken: 'My sister is fourteen years old.' }
+        ]
+      },
+      c1: {
+        title: 'C. Speaking: Ask and answer',
+        vnTitle: 'Luyện nói theo tranh SBT Tr. 54 (Chạm vào đáp án đúng để nghe hội thoại)',
+        items: [
+          {
+            id: 'c1_a',
+            label: 'a',
+            img: 'assets/unit11/sbt_c_a.png',
+            q: "Who's this?",
+            prefix: "It's my ",
+            suffix: '.',
+            options: ['mother', 'father', 'brother'],
+            answer: 'mother',
+            spoken: "Who's this? It's my mother."
+          },
+          {
+            id: 'c1_b',
+            label: 'b',
+            img: 'assets/unit11/sbt_c_b.png',
+            q: 'How old is your brother?',
+            prefix: "He's ",
+            suffix: '.',
+            options: ['twenty years old', 'twelve years old', 'fifteen years old'],
+            answer: 'twenty years old',
+            spoken: "How old is your brother? He's twenty years old."
+          }
+        ]
+      },
+      d1: {
+        title: 'D1. Read and match',
+        vnTitle: 'Đọc câu hỏi (1–4) và nối với câu trả lời phù hợp (a–d)',
+        left: [
+          { num: 1, text: "Who's that?", answer: 'c' },
+          { num: 2, text: 'How old are you?', answer: 'd' },
+          { num: 3, text: 'How old is your sister?', answer: 'a' },
+          { num: 4, text: 'How old is your brother?', answer: 'b' }
+        ],
+        right: [
+          { key: 'a', text: "She's sixteen." },
+          { key: 'b', text: "He's eleven." },
+          { key: 'c', text: "It's my mother." },
+          { key: 'd', text: "I'm thirteen." }
+        ]
+      },
+      d2: {
+        title: 'D2. Read and complete',
+        vnTitle: 'Đọc đoạn giới thiệu của Nam và chọn từ phù hợp điền vào chỗ trống (SBT Tr. 55)',
+        img: 'assets/unit11/sbt_d2_nam.png',
+        wordBank: ['brother', 'eleven', 'sister', 'years'],
+        segments: [
+          { text: 'My name is Nam. This is my (1) ' },
+          { blankId: 'd2_1', answer: 'sister' },
+          { text: '. She is sixteen (2) ' },
+          { blankId: 'd2_2', answer: 'years' },
+          { text: ' old. This is my (3) ' },
+          { blankId: 'd2_3', answer: 'brother' },
+          { text: '. He is (4) ' },
+          { blankId: 'd2_4', answer: 'eleven' },
+          { text: ' years old. And look! This is me. I am eight years old.' }
+        ],
+        fullText: 'My name is Nam. This is my sister. She is sixteen years old. This is my brother. He is eleven years old. And look! This is me. I am eight years old.'
+      },
+      e1: {
+        title: 'E1. Look and write',
+        vnTitle: 'Quan sát hai bức tranh sinh nhật (6 tuổi và 20 tuổi) để hoàn thành hội thoại',
+        imgs: ['assets/unit11/sbt_e1_sister6.png', 'assets/unit11/sbt_e1_brother20.png'],
+        wordBank: ['this', 'that', 'sister', "It's my brother", "She's six years old", 'twenty years old'],
+        blanks: [
+          { id: 'e1_1', answer: 'this' },
+          { id: 'e1_2', answer: 'sister' },
+          { id: 'e1_3', answer: "She's six years old" },
+          { id: 'e1_4', answer: 'that' },
+          { id: 'e1_5', answer: "It's my brother" },
+          { id: 'e1_6', answer: 'twenty years old' }
+        ]
+      },
+      e2: {
+        title: 'E2. Write about you and a family member',
+        vnTitle: 'Viết 3 câu giới thiệu về em và một thành viên trong gia đình (SBT Tr. 55)',
+        sample: {
+          myName: 'Cherry',
+          myAge: 'eight',
+          member: 'mother',
+          pronoun: 'She',
+          memberAge: 'thirty-five'
+        }
+      }
+    },
 
     practiceGames: {
       listeningQuiz: [
@@ -682,6 +863,93 @@
           answer: 'is',
           explain: "'your sister' là số ít (1 người) nên dùng 'is'."
         }
+      ],
+
+      sbtMix: [
+        {
+          id: 'sm1',
+          question: 'SBT A1: Chọn vần đúng để hoàn thành từ "s___" (chắc chắn):',
+          options: ['o', 'ure', 'er', 'ea'],
+          answer: 'ure',
+          explain: 's + ure → sure (chắc chắn).'
+        },
+        {
+          id: 'sm2',
+          question: 'SBT A2: Các chữ cái "r o t h e r b" ghép thành từ nào?',
+          img: 'assets/unit11/sbt_a2_brother.png',
+          options: ['mother', 'father', 'brother', 'sister'],
+          answer: 'brother',
+          explain: 'r-o-t-h-e-r-b → brother (anh/em trai).'
+        },
+        {
+          id: 'sm3',
+          question: 'SBT A3: Nhìn bánh sinh nhật số 20 — "My brother is ____ years old."',
+          img: 'assets/unit11/sbt_a3_cake20.png',
+          options: ['twelve', 'twenty', 'fourteen', 'ten'],
+          answer: 'twenty',
+          explain: 'Số 20 trên bánh là twenty.'
+        },
+        {
+          id: 'sm4',
+          question: 'SBT B1: Ghép vế câu: "She\'s fourteen ____."',
+          options: ['that?', 'my sister.', 'is your brother?', 'years old.'],
+          answer: 'years old.',
+          explain: "She's fourteen years old. (Chị ấy 14 tuổi.)"
+        },
+        {
+          id: 'sm5',
+          question: 'SBT B2: Chọn đáp án đúng: "How old are ____?"',
+          options: ['you', 'your', 'is', 'my'],
+          answer: 'you',
+          explain: '"How old are you?" (Bạn bao nhiêu tuổi?).'
+        },
+        {
+          id: 'sm6',
+          question: 'SBT B2: Chọn đáp án đúng: "She ____ thirteen."',
+          options: ['am', 'is', 'are', 'old'],
+          answer: 'is',
+          explain: 'Chủ ngữ "She" đi với "is".'
+        },
+        {
+          id: 'sm7',
+          question: 'SBT B2: Chọn đáp án đúng: "He\'s fifteen ____."',
+          options: ['year', 'years', 'years old', 'old years'],
+          answer: 'years old',
+          explain: 'Đáp án SBT B2 câu 4: "He\'s fifteen years old."'
+        },
+        {
+          id: 'sm8',
+          question: 'SBT D1: Trả lời cho câu hỏi "How old are you?":',
+          options: ["It's my mother.", "She's sixteen.", "I'm thirteen.", "He's eleven."],
+          answer: "I'm thirteen.",
+          explain: 'Hỏi "you" (bạn) → trả lời "I\'m..." (Mình...).'
+        },
+        {
+          id: 'sm9',
+          question: 'SBT D2: "This is my sister. She is sixteen ____ old."',
+          options: ['year', 'years', 'eleven', 'brother'],
+          answer: 'years',
+          explain: 'Cấu trúc "sixteen years old".'
+        },
+        {
+          id: 'sm10',
+          question: 'SBT E1: Nhìn em bé cầm bánh số 6: "How old is she?"',
+          img: 'assets/unit11/sbt_e1_sister6.png',
+          options: ["He's six years old.", "She's six years old.", "She's sixteen years old.", "It's my sister."],
+          answer: "She's six years old.",
+          explain: 'Em gái (she) cầm bánh số 6 → "She\'s six years old."'
+        }
+      ],
+
+      wordScramble: [
+        { id: 'ws1', word: 'mother', scrambled: 'm o e r t h', vn: 'mẹ', img: 'assets/unit11/sbt_a2_mother.png' },
+        { id: 'ws2', word: 'sister', scrambled: 'i s t r e s', vn: 'chị / em gái', img: 'assets/unit11/sbt_a2_sister.png' },
+        { id: 'ws3', word: 'brother', scrambled: 'r o t h e r b', vn: 'anh / em trai', img: 'assets/unit11/sbt_a2_brother.png' },
+        { id: 'ws4', word: 'father', scrambled: 't h f a e r', vn: 'bố', img: 'assets/unit11/sbt_a2_father.png' },
+        { id: 'ws5', word: 'twelve', scrambled: 'w t l e v e', vn: 'số 12', emoji: '12' },
+        { id: 'ws6', word: 'fourteen', scrambled: 'o f u r e t e n', vn: 'số 14', emoji: '14' },
+        { id: 'ws7', word: 'fifteen', scrambled: 'i f f e t e n', vn: 'số 15', emoji: '15' },
+        { id: 'ws8', word: 'twenty', scrambled: 'w t n e t y', vn: 'số 20', emoji: '20' }
       ],
 
       miniTest: [

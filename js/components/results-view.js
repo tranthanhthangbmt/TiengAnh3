@@ -117,6 +117,7 @@
       { label: 'Lesson 1 (Who\'s this / that?)', match: 'Lesson 1', color: '#0ea5e9' },
       { label: 'Lesson 2 (Tuổi & Số 11–20)', match: 'Lesson 2', color: '#f97316' },
       { label: 'Lesson 3 (Ngữ âm, Đọc & Viết)', match: 'Lesson 3', color: '#8b5cf6' },
+      { label: 'Sách Bài Tập (SBT Unit 11)', match: 'Sách Bài Tập Unit 11', color: '#ec4899' },
       { label: 'Luyện tập & Kiểm tra Unit 11', match: ['Luyện tập Unit 11', 'Kiểm tra Unit 11'], color: '#10b981' }
     ].map(function (st) {
       const matched = records.filter(function (r) {

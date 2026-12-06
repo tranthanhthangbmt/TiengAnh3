@@ -13,7 +13,7 @@
      * để mọi thiết bị (iPad, điện thoại, máy tính) tự động đồng bộ ngay mà không cần cài lại.
      * Ví dụ: 'https://script.google.com/macros/s/AKfycb.../exec'
      */
-    APPS_SCRIPT_URL: '',
+    APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxEjLIPEv9hmdnr70rMSCvXN-URHlODMqqda-fMh1JiPz3Bm_pKoM1bew9jRBQbQ0Sj/exec',
     STORAGE_KEYS: {
       RESULTS: 'tienganh3_results_v1',
       STUDENT_NAME: 'tienganh3_student_name_v1',

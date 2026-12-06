@@ -6,6 +6,9 @@
   let audioCtx = null;
   let voices = [];
   let sequenceToken = 0;
+  let activeAudio = null;
+  let activeTrackSrc = '';
+  let activeTrackCallbacks = null;
 
   function isMuted() {
     try {
@@ -34,6 +37,9 @@
     try {
       localStorage.setItem(App.CONFIG.STORAGE_KEYS.SPEECH_RATE, String(rate));
     } catch (e) {}
+    if (activeAudio) {
+      activeAudio.playbackRate = rate < 0.85 ? 0.84 : 1.0;
+    }
   }
 
   function ensureAudioContext() {
@@ -127,12 +133,85 @@
     return pool[0];
   }
 
+  function stopTrack() {
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      } catch (e) {}
+      activeAudio = null;
+    }
+    const prevCb = activeTrackCallbacks;
+    activeTrackSrc = '';
+    activeTrackCallbacks = null;
+    if (prevCb && prevCb.onStateChange) prevCb.onStateChange(false);
+  }
+
   function stopSpeaking() {
     sequenceToken++;
+    stopTrack();
     if (global.speechSynthesis) {
       try {
         global.speechSynthesis.cancel();
       } catch (e) {}
+    }
+  }
+
+  function isTrackPlaying(src) {
+    return Boolean(activeAudio && activeTrackSrc === src && !activeAudio.paused);
+  }
+
+  function playTrack(src, opts) {
+    opts = opts || {};
+    ensureAudioContext();
+    if (isMuted() && !opts.force) {
+      if (opts.onEnd) opts.onEnd();
+      return;
+    }
+
+    if (isTrackPlaying(src)) {
+      stopTrack();
+      return;
+    }
+
+    stopSpeaking();
+
+    const audio = new global.Audio(encodeURI(src));
+    audio.playbackRate = getSpeechRate() < 0.85 ? 0.84 : 1.0;
+    activeAudio = audio;
+    activeTrackSrc = src;
+    activeTrackCallbacks = opts;
+
+    if (opts.onStateChange) opts.onStateChange(true);
+
+    audio.addEventListener('timeupdate', function () {
+      if (activeAudio !== audio) return;
+      if (opts.onProgress) opts.onProgress(audio.currentTime || 0, audio.duration || 0);
+    });
+
+    audio.addEventListener('ended', function () {
+      if (activeAudio !== audio) return;
+      stopTrack();
+      if (opts.onEnd) opts.onEnd();
+    });
+
+    audio.addEventListener('error', function () {
+      if (activeAudio !== audio) return;
+      stopTrack();
+      if (opts.fallbackSpeak) {
+        opts.fallbackSpeak();
+      } else if (opts.onEnd) {
+        opts.onEnd();
+      }
+    });
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () {
+        if (activeAudio !== audio) return;
+        stopTrack();
+        if (opts.fallbackSpeak) opts.fallbackSpeak();
+      });
     }
   }
 
@@ -150,6 +229,7 @@
 
     if (!opts.keepSequence) {
       sequenceToken++;
+      stopTrack();
     }
 
     try {
@@ -228,6 +308,9 @@
     playTryAgain: playTryAgain,
     playFanfare: playFanfare,
     playBeatTick: playBeatTick,
+    playTrack: playTrack,
+    stopTrack: stopTrack,
+    isTrackPlaying: isTrackPlaying,
     speak: speak,
     speakSequence: speakSequence,
     stopSpeaking: stopSpeaking

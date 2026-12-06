@@ -13,7 +13,7 @@
     history: [],
     startTime: 0,
     finished: false,
-    // Sentence builder
+    // Sentence builder & word scramble
     sbAvailable: [],
     sbChosen: [],
     // Memory match
@@ -22,7 +22,7 @@
     memMatched: {},
     memMoves: 0,
     memLock: false,
-    // Mini test answers before submit or instant
+    // Mini test
     mtAnswers: {}
   };
 
@@ -44,6 +44,8 @@
       renderMemoryGame(container, ctx);
     } else if (state.activeGame === 'sentence') {
       renderSentenceGame(container, ctx);
+    } else if (state.activeGame === 'scramble') {
+      renderScrambleGame(container, ctx);
     } else if (state.activeGame === 'minitest') {
       renderMiniTest(container, ctx);
     } else {
@@ -80,7 +82,7 @@
         bg: '#fce7f3',
         title: '2. Lật thẻ ghép cặp',
         desc: 'Tìm 8 cặp từ tiếng Anh – tiếng Việt nhanh tay, nghe phát âm mỗi lần lật thẻ!',
-        badge: '16 thẻ • Trí nhớ siêu phàm'
+        badge: '16 thẻ • Trí nhớ'
       },
       {
         id: 'sentence',
@@ -110,11 +112,29 @@
         badge: '8 câu • Trắc nghiệm'
       },
       {
+        id: 'sbtmix',
+        key: 'u11_prac_sbt_mix',
+        icon: '📓',
+        bg: '#fae8ff',
+        title: '6. Thử thách Sách Bài Tập',
+        desc: '10 câu hay nhất từ Sách Bài Tập Unit 11 (Tr. 52–55) kèm ảnh minh họa & đáp án.',
+        badge: '10 câu • Mới từ SBT'
+      },
+      {
+        id: 'scramble',
+        key: 'u11_prac_scramble',
+        icon: '🔤',
+        bg: '#ccfbf1',
+        title: '7. Xếp chữ cái (SBT A2)',
+        desc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn từ vựng gia đình & số đếm 11–20!',
+        badge: '8 từ • Đánh vần'
+      },
+      {
         id: 'minitest',
         key: 'u11_prac_minitest',
         icon: '🏆',
         bg: '#dcfce7',
-        title: '6. Kiểm tra tổng kết Unit 11',
+        title: '8. Kiểm tra tổng kết Unit 11',
         desc: 'Bài kiểm tra tổng hợp 12 câu (Nghe – Từ vựng – Số – Ngữ âm – Đọc hiểu) lưu bảng vàng.',
         badge: '12 câu • Kiểm tra'
       }
@@ -122,9 +142,9 @@
 
     let html = '';
     html += '<div class="card" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;">';
-    html += '  <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🎮 Chấm bài tức thì • Lưu Google Sheets</span>';
+    html += '  <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🎮 Chấm bài tức thì • Kết hợp SGK &amp; SBT</span>';
     html += '  <h2 style="margin:6px 0 4px;font-size:26px;font-weight:900;">Khu Luyện Tập Unit 11: My family</h2>';
-    html += '  <div style="opacity:0.95;font-weight:700;">Mỗi lượt chơi đều chấm điểm ngay, có giải thích và tự động lưu kết quả lên Google Sheets cho bố mẹ xem!</div>';
+    html += '  <div style="opacity:0.95;font-weight:700;">8 trò chơi &amp; bài kiểm tra chấm điểm ngay, có giải thích và tự động lưu kết quả lên Google Sheets (giữ nguyên toàn bộ điểm cũ)!</div>';
     html += '</div>';
 
     html += '<div class="practice-grid">';
@@ -186,6 +206,8 @@
       state.memLock = false;
     } else if (gameId === 'sentence') {
       loadSentenceQuestion(0);
+    } else if (gameId === 'scramble') {
+      loadScrambleQuestion(0);
     } else if (gameId === 'listening') {
       App.Audio.speak(App.UNIT11.practiceGames.listeningQuiz[0].audioText);
     } else if (gameId === 'minitest') {
@@ -199,6 +221,14 @@
   function loadSentenceQuestion(idx) {
     const q = App.UNIT11.practiceGames.sentenceBuilder[idx];
     state.sbAvailable = shuffle(q.tokens.map(function (t, i) { return { id: i, text: t }; }));
+    state.sbChosen = [];
+    state.answered = false;
+  }
+
+  function loadScrambleQuestion(idx) {
+    const item = App.UNIT11.practiceGames.wordScramble[idx];
+    const letters = item.word.split('');
+    state.sbAvailable = shuffle(letters.map(function (ch, i) { return { id: i, text: ch }; }));
     state.sbChosen = [];
     state.answered = false;
   }
@@ -225,7 +255,7 @@
     html += '  <div style="font-size:34px;margin:8px 0;">' + '⭐'.repeat(stars) + (stars < 3 ? '☆'.repeat(3 - stars) : '') + '</div>';
     html += '  <div style="font-size:24px;font-weight:900;color:#16a34a;">' + meta.score + ' / ' + meta.maxScore + ' (' + pct + '%)</div>';
     html += '  <p style="font-weight:700;color:#475569;margin:8px 0 18px;">' + praise + '</p>';
-    html += '  <div class="feedback-box ok" style="max-width:560px;margin:0 auto 18px;">✅ Đã chấm bài và lưu kết quả lên bảng Kết quả học tập & Google Sheets!</div>';
+    html += '  <div class="feedback-box ok" style="max-width:560px;margin:0 auto 18px;">✅ Đã chấm bài và lưu kết quả lên bảng Kết quả học tập &amp; Google Sheets!</div>';
     html += '  <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">';
     html += '    <button class="btn btn-orange" id="prac-replay-btn">🔄 Chơi lại</button>';
     html += '    <button class="btn btn-primary" id="prac-hub-btn">🎮 Trò chơi khác</button>';
@@ -263,7 +293,7 @@
     });
   }
 
-  /* 1, 4, 5: Step-by-step Quiz (Listening, Numbers, Grammar) */
+  /* 1, 4, 5, 6: Step-by-step Quiz (Listening, Numbers, Grammar, SBT Mix) */
   function renderStepQuiz(container, ctx) {
     const gMap = {
       listening: {
@@ -283,6 +313,12 @@
         key: 'u11_prac_grammar',
         activityName: 'Luyện tập: Ngữ pháp & Ngữ âm Unit 11',
         items: App.UNIT11.practiceGames.grammarQuiz
+      },
+      sbtmix: {
+        title: '📓 Thử thách Sách Bài Tập',
+        key: 'u11_prac_sbt_mix',
+        activityName: 'Luyện tập: Thử thách Sách Bài Tập Unit 11',
+        items: App.UNIT11.practiceGames.sbtMix
       }
     };
     const cfg = gMap[state.activeGame];
@@ -314,15 +350,16 @@
       html += '  </div>';
     } else {
       html += '  <h3 style="font-size:22px;margin:14px 0;color:#0f172a;">' + ctx.escapeHtml(item.question) + '</h3>';
+      if (item.img) {
+        html += '  <img src="' + item.img + '" alt="Question picture" style="max-height:130px;margin:0 auto 10px;border-radius:12px;">';
+      }
     }
     html += '</div>';
 
     html += '<div class="option-grid">';
-    const opts = state.activeGame === 'numbers'
+    const opts = (state.activeGame === 'numbers' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
       ? item.options.map(function (o) { return { key: o, label: o }; })
-      : (state.activeGame === 'grammar'
-        ? item.options.map(function (o) { return { key: o, label: o }; })
-        : item.options);
+      : item.options;
 
     opts.forEach(function (opt) {
       let cls = 'option-btn';
@@ -345,7 +382,7 @@
       html += '  <div style="font-weight:600;">' + ctx.escapeHtml(explain) + '</div>';
       html += '</div>';
       html += '<div style="display:flex;justify-content:flex-end;margin-top:14px;">';
-      html += '  <button class="btn btn-primary" id="quiz-next-btn">' + (state.qIdx + 1 >= cfg.items.length ? '🏁 Xem kết quả & Lưu điểm' : 'Câu tiếp theo →') + '</button>';
+      html += '  <button class="btn btn-primary" id="quiz-next-btn">' + (state.qIdx + 1 >= cfg.items.length ? '🏁 Xem kết quả &amp; Lưu điểm' : 'Câu tiếp theo →') + '</button>';
       html += '</div>';
     }
 
@@ -360,9 +397,7 @@
 
     const playBtn = container.querySelector('#quiz-play-audio');
     if (playBtn) {
-      playBtn.addEventListener('click', function () {
-        App.Audio.speak(item.audioText);
-      });
+      playBtn.addEventListener('click', function () { App.Audio.speak(item.audioText); });
     }
 
     container.querySelectorAll('[data-quiz-pick]').forEach(function (btn) {
@@ -399,7 +434,7 @@
           App.Audio.playFanfare();
           ctx.launchConfetti();
           ctx.recordResult({
-            lesson: 'Luyện tập Unit 11',
+            lesson: state.activeGame === 'sbtmix' ? 'Sách Bài Tập Unit 11' : 'Luyện tập Unit 11',
             activityKey: cfg.key,
             activityName: cfg.activityName,
             mode: 'Luyện tập',
@@ -543,7 +578,6 @@
     html += '  <div style="font-size:21px;font-weight:900;color:#ea580c;">“' + ctx.escapeHtml(q.vn) + '”</div>';
     html += '</div>';
 
-    // Answer tray
     html += '<div style="min-height:72px;padding:14px;border-radius:18px;border:3px dashed #38bdf8;background:#f0f9ff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-bottom:16px;">';
     if (!state.sbChosen.length) {
       html += '<span style="color:#64748b;font-weight:700;">Chạm vào các thẻ từ bên dưới theo đúng thứ tự...</span>';
@@ -554,7 +588,6 @@
     }
     html += '</div>';
 
-    // Available word tiles
     html += '<div class="word-bank" style="justify-content:center;">';
     state.sbAvailable.forEach(function (tok, idx) {
       html += '<button class="word-tile" data-sb-add="' + idx + '">' + ctx.escapeHtml(tok.text) + '</button>';
@@ -573,7 +606,7 @@
       html += '  <div style="font-size:19px;">' + ctx.escapeHtml(q.spoken) + ' <button class="speak-btn" id="sb-speak-ans" style="margin-left:8px;">🔊 Nghe</button></div>';
       html += '</div>';
       html += '<div style="display:flex;justify-content:flex-end;margin-top:14px;">';
-      html += '  <button class="btn btn-primary" id="sb-next-btn">' + (state.qIdx + 1 >= items.length ? '🏁 Hoàn thành & Lưu điểm' : 'Câu tiếp theo →') + '</button>';
+      html += '  <button class="btn btn-primary" id="sb-next-btn">' + (state.qIdx + 1 >= items.length ? '🏁 Hoàn thành &amp; Lưu điểm' : 'Câu tiếp theo →') + '</button>';
       html += '</div>';
     }
 
@@ -621,28 +654,16 @@
       checkBtn.addEventListener('click', function () {
         state.answered = true;
         const ok = userSentence === targetSentence;
-        if (ok) {
-          state.score++;
-          App.Audio.playSuccess();
-        } else {
-          App.Audio.playTryAgain();
-        }
+        if (ok) { state.score++; App.Audio.playSuccess(); }
+        else App.Audio.playTryAgain();
         App.Audio.speak(q.spoken);
-        state.history.push({
-          label: q.vn,
-          ok: ok,
-          explain: ok ? q.spoken : ('Xếp "' + userSentence + '" → Đúng: "' + q.spoken + '"')
-        });
+        state.history.push({ label: q.vn, ok: ok, explain: ok ? q.spoken : ('Xếp "' + userSentence + '" → Đúng: "' + q.spoken + '"') });
         renderSentenceGame(container, ctx);
       });
     }
 
     const speakAns = container.querySelector('#sb-speak-ans');
-    if (speakAns) {
-      speakAns.addEventListener('click', function () {
-        App.Audio.speak(q.spoken);
-      });
-    }
+    if (speakAns) speakAns.addEventListener('click', function () { App.Audio.speak(q.spoken); });
 
     const nextBtn = container.querySelector('#sb-next-btn');
     if (nextBtn) {
@@ -672,7 +693,144 @@
     }
   }
 
-  /* 6: Mini Test (12 questions) */
+  /* 7: Word Scramble (from SBT A2) */
+  function renderScrambleGame(container, ctx) {
+    const items = App.UNIT11.practiceGames.wordScramble;
+    if (state.finished) {
+      renderFinishScreen(container, ctx, {
+        title: '🔤 Xếp chữ cái (SBT A2)',
+        score: state.score,
+        maxScore: items.length
+      });
+      return;
+    }
+
+    const item = items[state.qIdx];
+    const userWord = state.sbChosen.map(function (t) { return t.text; }).join('');
+
+    let html = '<div class="card">';
+    html += renderTopBar('🔤 Xếp chữ cái (SBT A2)', state.qIdx + (state.answered ? 1 : 0), items.length);
+    html += '<div style="text-align:center;margin-bottom:14px;">';
+    html += '  <span class="badge badge-blue">Từ ' + (state.qIdx + 1) + ' / ' + items.length + '</span>';
+    if (item.img) {
+      html += '  <img src="' + item.img + '" alt="" style="height:105px;margin:10px auto;">';
+    } else {
+      html += '  <div style="font-size:48px;font-weight:900;color:#ea580c;margin:6px 0;">' + item.emoji + '</div>';
+    }
+    html += '  <div style="font-size:20px;font-weight:900;color:#0369a1;">Nghĩa tiếng Việt: “' + item.vn + '”</div>';
+    html += '  <button class="speak-btn" style="margin-top:8px;" id="ws-hint-speak">🔊 Nghe gợi ý phát âm</button>';
+    html += '</div>';
+
+    html += '<div style="min-height:68px;padding:12px;border-radius:18px;border:3px dashed #14b8a6;background:#f0fdfa;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:16px;">';
+    if (!state.sbChosen.length) {
+      html += '<span style="color:#64748b;font-weight:700;">Chạm từng chữ cái bên dưới để ghép thành từ...</span>';
+    } else {
+      state.sbChosen.forEach(function (tok, idx) {
+        html += '<button class="word-tile active-tile" style="min-width:48px;font-size:22px;" data-ws-rem="' + idx + '">' + tok.text + '</button>';
+      });
+    }
+    html += '</div>';
+
+    html += '<div class="word-bank" style="justify-content:center;">';
+    state.sbAvailable.forEach(function (tok, idx) {
+      html += '<button class="word-tile" style="min-width:48px;font-size:22px;" data-ws-add="' + idx + '">' + tok.text + '</button>';
+    });
+    html += '</div>';
+
+    if (!state.answered) {
+      html += '<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">';
+      html += '  <button class="btn btn-outline" id="ws-clear-btn">🧹 Xếp lại</button>';
+      html += '  <button class="btn btn-primary" id="ws-check-btn" ' + (state.sbAvailable.length ? 'disabled' : '') + '>✔️ Kiểm tra từ</button>';
+      html += '</div>';
+    } else {
+      const ok = userWord === item.word;
+      html += '<div class="feedback-box ' + (ok ? 'ok' : 'err') + '">';
+      html += '  <div>' + (ok ? '🎉 Chuẩn xác! ' : '💡 Chưa đúng — Đáp án đúng là: ') + '<strong>' + item.word + '</strong> (' + item.vn + ')</div>';
+      html += '</div>';
+      html += '<div style="display:flex;justify-content:flex-end;margin-top:14px;">';
+      html += '  <button class="btn btn-primary" id="ws-next-btn">' + (state.qIdx + 1 >= items.length ? '🏁 Hoàn thành &amp; Lưu điểm' : 'Từ tiếp theo →') + '</button>';
+      html += '</div>';
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+
+    container.querySelector('#prac-back-btn').addEventListener('click', function () {
+      state.activeGame = null;
+      render(container, ctx);
+    });
+    container.querySelector('#ws-hint-speak').addEventListener('click', function () { App.Audio.speak(item.word); });
+
+    container.querySelectorAll('[data-ws-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.answered) return;
+        App.Audio.playClick();
+        const tok = state.sbAvailable.splice(Number(btn.getAttribute('data-ws-add')), 1)[0];
+        state.sbChosen.push(tok);
+        renderScrambleGame(container, ctx);
+      });
+    });
+
+    container.querySelectorAll('[data-ws-rem]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.answered) return;
+        App.Audio.playClick();
+        const tok = state.sbChosen.splice(Number(btn.getAttribute('data-ws-rem')), 1)[0];
+        state.sbAvailable.push(tok);
+        renderScrambleGame(container, ctx);
+      });
+    });
+
+    const clearBtn = container.querySelector('#ws-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        loadScrambleQuestion(state.qIdx);
+        renderScrambleGame(container, ctx);
+      });
+    }
+
+    const checkBtn = container.querySelector('#ws-check-btn');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', function () {
+        state.answered = true;
+        const ok = userWord === item.word;
+        if (ok) { state.score++; App.Audio.playSuccess(); }
+        else App.Audio.playTryAgain();
+        App.Audio.speak(item.word);
+        state.history.push({ label: item.vn, ok: ok, explain: ok ? item.word : ('Ghép "' + userWord + '" → "' + item.word + '"') });
+        renderScrambleGame(container, ctx);
+      });
+    }
+
+    const nextBtn = container.querySelector('#ws-next-btn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        App.Audio.playClick();
+        if (state.qIdx + 1 >= items.length) {
+          state.finished = true;
+          App.Audio.playFanfare();
+          ctx.launchConfetti();
+          ctx.recordResult({
+            lesson: 'Sách Bài Tập Unit 11',
+            activityKey: 'u11_prac_scramble',
+            activityName: 'Luyện tập: Xếp chữ cái SBT',
+            mode: 'Luyện tập',
+            score: state.score,
+            maxScore: items.length,
+            durationSeconds: Math.max(5, Math.round((Date.now() - state.startTime) / 1000)),
+            details: state.history.map(function (h, i) { return 'T' + (i + 1) + ':' + (h.ok ? 'Đ' : 'S'); }).join(' ')
+          });
+          renderScrambleGame(container, ctx);
+        } else {
+          state.qIdx++;
+          loadScrambleQuestion(state.qIdx);
+          renderScrambleGame(container, ctx);
+        }
+      });
+    }
+  }
+
+  /* 8: Mini Test (12 questions) */
   function renderMiniTest(container, ctx) {
     const items = App.UNIT11.practiceGames.miniTest;
     if (state.finished) {
@@ -696,7 +854,6 @@
     html += '</div>';
     html += '<div class="progress-bar-bg" style="margin-bottom:16px;"><div class="progress-bar-fill" style="width:' + Math.round(((state.qIdx + 1) / items.length) * 100) + '%;"></div></div>';
 
-    // Question pills navigator
     html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">';
     items.forEach(function (it, idx) {
       const done = !!state.mtAnswers[it.id];
@@ -732,7 +889,7 @@
     if (state.qIdx + 1 < items.length) {
       html += '  <button class="btn btn-primary" id="mt-next-btn">Câu tiếp theo →</button>';
     } else {
-      html += '  <button class="btn btn-green" id="mt-submit-btn">🏁 Nộp bài & Chấm điểm ngay</button>';
+      html += '  <button class="btn btn-green" id="mt-submit-btn">🏁 Nộp bài &amp; Chấm điểm ngay</button>';
     }
     html += '</div>';
     if (answeredCount === items.length && state.qIdx + 1 < items.length) {
@@ -749,11 +906,7 @@
     });
 
     const audioBtn = container.querySelector('#mt-play-audio');
-    if (audioBtn) {
-      audioBtn.addEventListener('click', function () {
-        App.Audio.speak(item.audioText);
-      });
-    }
+    if (audioBtn) audioBtn.addEventListener('click', function () { App.Audio.speak(item.audioText); });
 
     container.querySelectorAll('[data-mt-jump]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -774,14 +927,7 @@
     });
 
     const prevBtn = container.querySelector('#mt-prev-btn');
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        if (state.qIdx > 0) {
-          state.qIdx--;
-          renderMiniTest(container, ctx);
-        }
-      });
-    }
+    if (prevBtn) prevBtn.addEventListener('click', function () { if (state.qIdx > 0) { state.qIdx--; renderMiniTest(container, ctx); } });
 
     const nextBtn = container.querySelector('#mt-next-btn');
     if (nextBtn) {
@@ -796,15 +942,11 @@
     function submitMiniTest() {
       let score = 0;
       const hist = [];
-      items.forEach(function (it, idx) {
+      items.forEach(function (it) {
         const p = state.mtAnswers[it.id] || '(chưa chọn)';
         const ok = p === it.answer;
         if (ok) score++;
-        hist.push({
-          label: it.prompt,
-          ok: ok,
-          explain: (ok ? 'Chọn đúng (' + it.answer + '). ' : 'Chọn "' + p + '", đúng "' + it.answer + '". ') + it.explain
-        });
+        hist.push({ label: it.prompt, ok: ok, explain: (ok ? 'Chọn đúng (' + it.answer + '). ' : 'Chọn "' + p + '", đúng "' + it.answer + '". ') + it.explain });
       });
       state.score = score;
       state.history = hist;

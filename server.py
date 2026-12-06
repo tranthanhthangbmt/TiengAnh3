@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
 Máy chủ cục bộ cho ứng dụng Học Tiếng Anh 3 - Global Success (Tập 2).
-- Phục vụ web app cho máy tính và iPad qua mạng Wi-Fi (LAN).
+- Phục vụ web app và các tệp MP3 (hỗ trợ HTTP 206 Range cho iPadOS Safari).
 - Tự động sao lưu kết quả học tập ra file data/results_backup.json và data/results_backup.csv.
 """
 
 import csv
 import http.server
 import json
+import mimetypes
 import os
+import re
+import shutil
 import socket
 import socketserver
 import sys
@@ -20,6 +23,8 @@ DATA_DIR = BASE_DIR / "data"
 JSON_BACKUP = DATA_DIR / "results_backup.json"
 CSV_BACKUP = DATA_DIR / "results_backup.csv"
 DEFAULT_PORT = 8080
+
+mimetypes.add_type("audio/mpeg", ".mp3")
 
 
 def get_lan_ip() -> str:
@@ -71,6 +76,7 @@ class English3Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("Accept-Ranges", "bytes")
         super().end_headers()
 
     def _send_json(self, status: int, payload):
@@ -80,6 +86,55 @@ class English3Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
+
+    def _serve_range_file(self, file_path: str, range_header: str) -> bool:
+        match = re.match(r"bytes=(\d*)-(\d*)", range_header.strip())
+        if not match or not os.path.isfile(file_path):
+            return False
+
+        file_size = os.path.getsize(file_path)
+        start_str, end_str = match.group(1), match.group(2)
+
+        if start_str == "" and end_str == "":
+            return False
+        if start_str == "":
+            suffix = int(end_str)
+            start = max(0, file_size - suffix)
+            end = file_size - 1
+        else:
+            start = int(start_str)
+            end = int(end_str) if end_str else file_size - 1
+
+        if start >= file_size or end < start:
+            self.send_response(416)
+            self.send_header("Content-Range", f"bytes */{file_size}")
+            self.end_headers()
+            return True
+
+        end = min(end, file_size - 1)
+        length = end - start + 1
+        ctype = self.guess_type(file_path)
+
+        self.send_response(206)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+        self.send_header("Content-Length", str(length))
+        self.end_headers()
+
+        with open(file_path, "rb") as f:
+            f.seek(start)
+            remaining = length
+            buf_size = 64 * 1024
+            while remaining > 0:
+                chunk = f.read(min(buf_size, remaining))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+                remaining -= len(chunk)
+        return True
 
     def do_GET(self):
         path = self.path.split("?")[0]
@@ -97,6 +152,13 @@ class English3Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/results":
             self._send_json(200, {"ok": True, "records": load_backup_records()})
             return
+
+        range_header = self.headers.get("Range")
+        if range_header:
+            local_path = self.translate_path(self.path)
+            if self._serve_range_file(local_path, range_header):
+                return
+
         super().do_GET()
 
     def do_POST(self):

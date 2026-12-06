@@ -34,11 +34,83 @@
     l3Act4ActiveBlank: 'r1',
     l3Act4Checked: false,
     l3Write: { myName: '', myAge: '', relType: 'sister', relName: '', relPronoun: 'She', relAge: '' },
-    l3Project: { fatherAge: '38', motherAge: '36', siblingType: 'sister', siblingAge: '12', myAge: '8' }
+    l3Project: { fatherAge: '38', motherAge: '36', siblingType: 'sister', siblingAge: '12', myAge: '8' },
+    // Workbook (SBT) states
+    sbtA1Answers: { a1_a: '', a1_b: '' },
+    sbtA1Checked: false,
+    sbtA2Answers: { a2_1: '', a2_2: '', a2_3: '', a2_4: '' },
+    sbtA2Checked: false,
+    sbtA3Answers: { a3_1: '', a3_2: '', a3_3: '', a3_4: '' },
+    sbtA3Active: 'a3_1',
+    sbtA3Checked: false,
+    sbtB1Answers: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+    sbtB1ActiveLeft: 1,
+    sbtB1Checked: false,
+    sbtB2Answers: {},
+    sbtB2Checked: false,
+    sbtB3Built: { b3_1: [], b3_2: [], b3_3: [], b3_4: [] },
+    sbtB3Checked: false,
+    sbtC1Answers: {},
+    sbtD1Answers: { 1: '', 2: '', 3: '', 4: '' },
+    sbtD1ActiveLeft: 1,
+    sbtD1Checked: false,
+    sbtD2Answers: { d2_1: '', d2_2: '', d2_3: '', d2_4: '' },
+    sbtD2Active: 'd2_1',
+    sbtD2Checked: false,
+    sbtE1Answers: { e1_1: '', e1_2: '', e1_3: '', e1_4: '', e1_5: '', e1_6: '' },
+    sbtE1Active: 'e1_1',
+    sbtE1Checked: false,
+    sbtE2: { myName: '', myAge: '', member: 'mother', memberAge: '' }
   };
 
   function getUnit() {
     return App.UNIT11;
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
+
+  function renderTrackBar(trackId, audioSrc, trackLabel) {
+    if (!audioSrc) return '';
+    const playing = App.Audio.isTrackPlaying(audioSrc);
+    let html = '<div class="feedback-box info" style="margin-top:0;margin-bottom:14px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">';
+    html += '  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">';
+    html += '    <button class="btn ' + (playing ? 'btn-orange' : 'btn-primary') + ' btn-sm" data-track-btn="' + trackId + '" data-track-src="' + encodeURI(audioSrc) + '">';
+    html += playing ? '⏸️ Dừng Audio' : '🎧 Nghe Audio chuẩn SGK';
+    html += '    </button>';
+    html += '    <span style="font-size:14px;font-weight:800;">' + trackLabel + '</span>';
+    html += '  </div>';
+    html += '  <span data-track-time="' + trackId + '" style="font-size:13px;font-weight:800;color:#0369a1;">' + (playing ? 'Đang phát...' : 'Sẵn sàng') + '</span>';
+    html += '</div>';
+    return html;
+  }
+
+  function wireTrackBars(root, fallbackMap) {
+    root.querySelectorAll('[data-track-btn]').forEach(function (btn) {
+      const tid = btn.getAttribute('data-track-btn');
+      const rawSrc = decodeURI(btn.getAttribute('data-track-src'));
+      const timeEl = root.querySelector('[data-track-time="' + tid + '"]');
+
+      btn.addEventListener('click', function () {
+        App.Audio.playTrack(rawSrc, {
+          onStateChange: function (isPlaying) {
+            btn.className = 'btn ' + (isPlaying ? 'btn-orange' : 'btn-primary') + ' btn-sm';
+            btn.textContent = isPlaying ? '⏸️ Dừng Audio' : '🎧 Nghe Audio chuẩn SGK';
+            if (!isPlaying && timeEl) timeEl.textContent = 'Sẵn sàng';
+          },
+          onProgress: function (cur, dur) {
+            if (timeEl) {
+              timeEl.textContent = dur ? (formatSec(cur) + ' / ' + formatSec(dur)) : formatSec(cur);
+            }
+          },
+          fallbackSpeak: fallbackMap && fallbackMap[tid] ? fallbackMap[tid] : null
+        });
+      });
+    });
   }
 
   function render(container, ctx) {
@@ -49,7 +121,7 @@
     html += '<div class="card" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">';
     html += '    <div>';
-    html += '      <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">📖 Bám sát SGK Global Success</span>';
+    html += '      <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">📖 Bám sát SGK &amp; SBT Global Success + Audio gốc</span>';
     html += '      <h2 style="margin:6px 0 2px;font-size:26px;font-weight:900;">' + unit.unitLabel + '</h2>';
     html += '      <div style="opacity:0.95;font-weight:700;">' + unit.vnSubtitle + '</div>';
     html += '    </div>';
@@ -65,7 +137,8 @@
       const icons = ['📘', '📗', '📙'];
       html += '<button class="subtab ' + (state.subtab === ls.id ? 'active' : '') + '" data-subtab="' + ls.id + '">' + icons[i] + ' ' + ls.title + ' (' + ls.pages + ')</button>';
     });
-    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-subtab="flashcards">🗂️ Thẻ từ vựng & Số 11–20</button>';
+    html += '<button class="subtab ' + (state.subtab === 'workbook' ? 'active' : '') + '" data-subtab="workbook">📓 Sách Bài Tập (SBT Tr. 52–55)</button>';
+    html += '<button class="subtab ' + (state.subtab === 'flashcards' ? 'active' : '') + '" data-subtab="flashcards">🗂️ Thẻ từ vựng &amp; Số 11–20</button>';
     html += '</div>';
 
     html += '<div id="lesson-body"></div>';
@@ -95,6 +168,7 @@
     if (state.subtab === 'lesson1') renderLesson1(body, ctx);
     else if (state.subtab === 'lesson2') renderLesson2(body, ctx);
     else if (state.subtab === 'lesson3') renderLesson3(body, ctx);
+    else if (state.subtab === 'workbook') renderWorkbook(body, ctx);
     else renderFlashcards(body, ctx);
   }
 
@@ -116,16 +190,17 @@
     html += '    <div><h3 class="activity-title">' + act.title + '</h3><div class="activity-sub">' + act.vnTitle + '</div></div>';
     html += '    <button class="btn btn-green btn-sm" data-mark-learn="' + activityKey + '">✅ Đã học xong (+3 ⭐)</button>';
     html += '  </div>';
+    html += renderTrackBar(activityKey + '_track', act.audioSrc, act.trackLabel);
     html += '  <div class="scenes-grid">';
 
     act.scenes.forEach(function (sc, sIdx) {
       html += '<div class="scene-box">';
       html += '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
       html += '    <span class="badge badge-blue">Tranh ' + sc.label + '</span>';
-      html += '    <button class="speak-btn" data-play-scene="' + sIdx + '">🔊 Nghe cả đoạn ' + sc.label + '</button>';
+      html += '    <button class="speak-btn" data-play-scene="' + sIdx + '">🔊 Đọc từng câu ' + sc.label + '</button>';
       html += '  </div>';
       html += '  <img class="scene-img" src="' + sc.img + '" alt="Scene ' + sc.label + '">';
-      html += '  <div style="font-size:12px;color:#64748b;margin-bottom:8px;font-weight:700;">' + sc.caption + ' (Chạm từng câu để nghe)</div>';
+      html += '  <div style="font-size:12px;color:#64748b;margin-bottom:8px;font-weight:700;">' + sc.caption + ' (Chạm từng câu để nghe riêng)</div>';
       sc.lines.forEach(function (ln, lIdx) {
         html += '  <div class="dialogue-line" data-speak-line="' + sIdx + '-' + lIdx + '">';
         html += '    <div>';
@@ -147,6 +222,18 @@
   }
 
   function wireDialogueEvents(root, act, lessonLabel, activityKey, ctx) {
+    const fallbackMap = {};
+    fallbackMap[activityKey + '_track'] = function () {
+      const seq = [];
+      act.scenes.forEach(function (sc) {
+        sc.lines.forEach(function (ln) {
+          seq.push({ text: ln.en, voiceVariant: ln.voiceVariant, pauseMs: 380 });
+        });
+      });
+      App.Audio.speakSequence(seq);
+    };
+    wireTrackBars(root, fallbackMap);
+
     root.querySelectorAll('[data-speak-line]').forEach(function (el) {
       el.addEventListener('click', function () {
         const parts = el.getAttribute('data-speak-line').split('-');
@@ -205,19 +292,15 @@
     const startTime = Date.now();
 
     let html = renderGrammarTip(lesson);
-
-    // Act 1 container
     html += '<div id="l1-act1-wrap">' + renderDialogueActivity(acts.act1, 'Lesson 1', 'u11_l1_act1', ctx) + '</div>';
 
-    // Act 2: Listen, point and say
+    // Act 2
     html += '<section class="activity-card" id="l1-act2-wrap">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act2.title + '</h3><div class="activity-sub">' + acts.act2.vnTitle + '</div></div>';
     html += '    <button class="btn btn-green btn-sm" id="l1-act2-done">✅ Đã luyện nói (+3 ⭐)</button>';
     html += '  </div>';
-    html += '  <div class="feedback-box info" style="margin-top:0;margin-bottom:14px;">';
-    html += '    <div>Mẫu câu: <strong>' + acts.act2.patternQ + '</strong> → <strong>' + acts.act2.patternA + '</strong> (Chạm vào từng ảnh để nghe từ & câu mẫu!)</div>';
-    html += '  </div>';
+    html += renderTrackBar('u11_l1_act2_track', acts.act2.audioSrc, acts.act2.trackLabel);
     html += '  <div class="cards-4grid">';
     acts.act2.cards.forEach(function (c, i) {
       const isAct = state.l1Act2Active === i;
@@ -227,7 +310,7 @@
       html += '  <div class="vocab-word">' + c.word + '</div>';
       html += '  <div class="vocab-ipa">' + c.ipa + '</div>';
       if (state.showVn) html += '  <div class="vocab-vn">' + c.vn + '</div>';
-      html += '  <div style="margin-top:8px;"><span class="speak-btn">🔊 Nghe câu</span></div>';
+      html += '  <div style="margin-top:8px;"><span class="speak-btn">🔊 Nghe từ &amp; câu</span></div>';
       html += '</div>';
     });
     html += '  </div>';
@@ -240,8 +323,8 @@
     }
     html += '</section>';
 
-    // Act 3: Let's talk
-    html += '<section class="activity-card" id="l1-act3-wrap">';
+    // Act 3
+    html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act3.title + '</h3><div class="activity-sub">' + acts.act3.vnTitle + '</div></div>';
     html += '    <span class="badge badge-orange">Đã chạm ' + Object.keys(state.l1TalkVisited).length + '/4 người</span>';
@@ -264,18 +347,19 @@
     }
     html += '</section>';
 
-    // Act 4: Listen and tick
-    html += '<section class="activity-card" id="l1-act4-wrap">';
+    // Act 4
+    html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act4.title + '</h3><div class="activity-sub">' + acts.act4.vnTitle + '</div></div>';
     html += '    <span class="badge badge-pink">Chấm bài ngay</span>';
     html += '  </div>';
+    html += renderTrackBar('u11_l1_act4_track', acts.act4.audioSrc, acts.act4.trackLabel);
     acts.act4.questions.forEach(function (q, qIdx) {
       const picked = state.l1Act4Answers[q.id];
       html += '<div style="padding:14px;border:2px solid #e2e8f0;border-radius:16px;margin-bottom:14px;background:#fafcff;">';
       html += '  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">';
       html += '    <strong>' + q.prompt + '</strong>';
-      html += '    <button class="speak-btn" data-l1-q-audio="' + qIdx + '">🔊 Nghe câu ' + (qIdx + 1) + '</button>';
+      html += '    <button class="speak-btn" data-l1-q-audio="' + qIdx + '">🔊 Đọc riêng câu ' + (qIdx + 1) + '</button>';
       html += '  </div>';
       html += '  <div class="option-grid">';
       q.options.forEach(function (opt) {
@@ -308,8 +392,8 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 5: Look, complete and read
-    html += '<section class="activity-card" id="l1-act5-wrap">';
+    // Act 5
+    html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act5.title + '</h3><div class="activity-sub">' + acts.act5.vnTitle + '</div></div>';
     html += '    <span class="badge badge-pink">Chạm ô trống rồi chạm từ</span>';
@@ -351,15 +435,16 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 6: Let's sing
-    html += '<section class="activity-card" id="l1-act6-wrap">';
+    // Act 6: Let's sing with real Track 5!
+    html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act6.title + '</h3><div class="activity-sub">' + acts.act6.vnTitle + '</div></div>';
     html += '    <div style="display:flex;gap:8px;flex-wrap:wrap;">';
-    html += '      <button class="btn btn-orange btn-sm" id="l1-sing-play">🎵 Phát bài hát</button>';
+    html += '      <button class="btn btn-orange btn-sm" id="l1-sing-play">🔊 Đọc lời từng câu</button>';
     html += '      <button class="btn btn-green btn-sm" id="l1-sing-done">✅ Đã hát xong (+3 ⭐)</button>';
     html += '    </div>';
     html += '  </div>';
+    html += renderTrackBar('u11_l1_act6_track', acts.act6.audioSrc, acts.act6.trackLabel);
     html += '  <div class="scenes-grid">';
     html += '    <div>';
     let flatIdx = 0;
@@ -384,10 +469,26 @@
 
     body.innerHTML = html;
 
-    // Wire events
     wireDialogueEvents(body.querySelector('#l1-act1-wrap'), acts.act1, 'Lesson 1', 'u11_l1_act1', ctx);
+    wireTrackBars(body, {
+      u11_l1_act2_track: function () {
+        App.Audio.speakSequence(acts.act2.cards.map(function (c) { return { text: c.word + '. ' + c.q + ' ' + c.a, pauseMs: 350 }; }));
+      },
+      u11_l1_act4_track: function () {
+        const seq = [];
+        acts.act4.questions.forEach(function (q, idx) {
+          seq.push({ text: idx === 0 ? 'One.' : 'Two.', pauseMs: 250 });
+          q.audioLines.forEach(function (l) { seq.push({ text: l.text, voiceVariant: l.voiceVariant, pauseMs: 320 }); });
+        });
+        App.Audio.speakSequence(seq);
+      },
+      u11_l1_act6_track: function () {
+        const lines = [];
+        acts.act6.stanzas.forEach(function (st) { st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 260 }); }); });
+        App.Audio.speakSequence(lines);
+      }
+    });
 
-    // Act 2 events
     body.querySelectorAll('[data-l1-card]').forEach(function (cardEl) {
       cardEl.addEventListener('click', function () {
         const i = Number(cardEl.getAttribute('data-l1-card'));
@@ -424,7 +525,6 @@
       });
     });
 
-    // Act 3 events
     body.querySelectorAll('[data-l1-hs]').forEach(function (pin) {
       pin.addEventListener('click', function () {
         const id = pin.getAttribute('data-l1-hs');
@@ -462,7 +562,6 @@
       });
     }
 
-    // Act 4 events
     body.querySelectorAll('[data-l1-q-audio]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const q = acts.act4.questions[Number(btn.getAttribute('data-l1-q-audio'))];
@@ -488,12 +587,8 @@
         details.push('Câu ' + (idx + 1) + ': ' + (ok ? 'Đúng' : 'Sai (chọn ' + picked + ', đúng ' + q.answer + ')'));
       });
       state.l1Act4Checked = true;
-      if (score === acts.act4.questions.length) {
-        App.Audio.playFanfare();
-        ctx.launchConfetti();
-      } else {
-        App.Audio.playTryAgain();
-      }
+      if (score === acts.act4.questions.length) { App.Audio.playFanfare(); ctx.launchConfetti(); }
+      else App.Audio.playTryAgain();
       ctx.recordResult({
         lesson: 'Lesson 1',
         activityKey: 'u11_l1_act4',
@@ -516,17 +611,13 @@
       });
     }
 
-    // Act 5 events
     body.querySelectorAll('[data-l1-blank]').forEach(function (el) {
       el.addEventListener('click', function () {
         if (state.l1Act5Checked) return;
         App.Audio.playClick();
         const id = el.getAttribute('data-l1-blank');
-        if (state.l1Act5ActiveBlank === id && state.l1Act5Answers[id]) {
-          state.l1Act5Answers[id] = '';
-        } else {
-          state.l1Act5ActiveBlank = id;
-        }
+        if (state.l1Act5ActiveBlank === id && state.l1Act5Answers[id]) state.l1Act5Answers[id] = '';
+        else state.l1Act5ActiveBlank = id;
         renderLesson1(body, ctx);
       });
     });
@@ -538,7 +629,6 @@
         const ids = ['l1_c1', 'l1_c2', 'l1_c3', 'l1_c4'];
         if (!ids.includes(state.l1Act5ActiveBlank)) state.l1Act5ActiveBlank = ids[0];
         state.l1Act5Answers[state.l1Act5ActiveBlank] = w;
-        // Auto-advance to next empty blank
         const nextEmpty = ids.find(function (k) { return !state.l1Act5Answers[k]; });
         if (nextEmpty) state.l1Act5ActiveBlank = nextEmpty;
         renderLesson1(body, ctx);
@@ -564,12 +654,8 @@
         details.push('Hình ' + it.num + ': ' + (ok ? 'Đúng (' + it.answer + ')' : 'Sai (điền "' + (val || 'trống') + '", đúng "' + it.answer + '")'));
       });
       state.l1Act5Checked = true;
-      if (score === acts.act5.items.length) {
-        App.Audio.playFanfare();
-        ctx.launchConfetti();
-      } else {
-        App.Audio.playTryAgain();
-      }
+      if (score === acts.act5.items.length) { App.Audio.playFanfare(); ctx.launchConfetti(); }
+      else App.Audio.playTryAgain();
       ctx.recordResult({
         lesson: 'Lesson 1',
         activityKey: 'u11_l1_act5',
@@ -593,7 +679,6 @@
       });
     }
 
-    // Act 6 events
     body.querySelectorAll('[data-l1-lyric]').forEach(function (el) {
       el.addEventListener('click', function () {
         App.Audio.speak(el.getAttribute('data-text'));
@@ -601,10 +686,7 @@
     });
     body.querySelector('#l1-sing-play').addEventListener('click', function () {
       const lines = [];
-      acts.act6.stanzas.forEach(function (st) {
-        st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 260 }); });
-      });
-      App.Audio.playSuccess();
+      acts.act6.stanzas.forEach(function (st) { st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 260 }); }); });
       App.Audio.speakSequence(lines, function (idx) {
         body.querySelectorAll('[data-l1-lyric]').forEach(function (el) { el.classList.remove('active-line'); });
         if (idx >= 0) {
@@ -640,12 +722,13 @@
     let html = renderGrammarTip(lesson);
     html += '<div id="l2-act1-wrap">' + renderDialogueActivity(acts.act1, 'Lesson 2', 'u11_l2_act1', ctx) + '</div>';
 
-    // Act 2: Listen, point and say + Numbers 11-20 board
+    // Act 2
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act2.title + '</h3><div class="activity-sub">' + acts.act2.vnTitle + '</div></div>';
     html += '    <button class="btn btn-green btn-sm" id="l2-act2-done">✅ Đã học số 11–20 (+3 ⭐)</button>';
     html += '  </div>';
+    html += renderTrackBar('u11_l2_act2_track', acts.act2.audioSrc, acts.act2.trackLabel);
     html += '  <div class="cards-4grid">';
     acts.act2.cards.forEach(function (c, i) {
       html += '<div class="vocab-card ' + (state.l2Act2Active === i ? 'active-card' : '') + '" data-l2-card="' + i + '">';
@@ -669,7 +752,7 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 3: Let's talk
+    // Act 3
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act3.title + '</h3><div class="activity-sub">' + acts.act3.vnTitle + '</div></div>';
@@ -692,15 +775,16 @@
     }
     html += '</section>';
 
-    // Act 4: Listen and number
+    // Act 4: Listen and number (Aligned with Track 8!)
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act4.title + '</h3><div class="activity-sub">' + acts.act4.vnTitle + '</div></div>';
-    html += '    <button class="speak-btn" id="l2-act4-playall">🔊 Nghe lần lượt 1 → 4</button>';
+    html += '    <button class="speak-btn" id="l2-act4-playall">🔊 Đọc chậm 1 → 4</button>';
     html += '  </div>';
+    html += renderTrackBar('u11_l2_act4_track', acts.act4.audioSrc, acts.act4.trackLabel);
     html += '  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">';
     acts.act4.audioItems.forEach(function (aItem, idx) {
-      html += '<button class="btn btn-soft btn-sm" data-l2-num-audio="' + idx + '">🔊 Nghe đoạn số ' + aItem.num + '</button>';
+      html += '<button class="btn btn-soft btn-sm" data-l2-num-audio="' + idx + '">🔊 Nghe riêng đoạn ' + aItem.num + '</button>';
     });
     html += '  </div>';
     html += '  <div class="cards-4grid">';
@@ -735,7 +819,7 @@
     if (state.l2Act4Checked) {
       html += '<div class="feedback-box info">';
       acts.act4.audioItems.forEach(function (a) {
-        html += '<div>🎧 ' + a.transcript + ' (→ Tranh <strong>' + a.targetKey + '</strong>)</div>';
+        html += '<div>🎧 ' + a.transcript + '</div>';
       });
       html += '</div>';
     }
@@ -745,7 +829,7 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 5: Look, complete and read (birthday cakes)
+    // Act 5
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act5.title + '</h3><div class="activity-sub">' + acts.act5.vnTitle + '</div></div>';
@@ -784,8 +868,7 @@
         html += '<div style="font-size:17px;font-weight:800;line-height:2.1;">' + renderParts(it.aParts) + '</div>';
         if (state.l2Act5Checked) {
           const allBlanks = it.qParts.concat(it.aParts).filter(function (p) { return p.blankId; });
-          const answersStr = allBlanks.map(function (b) { return b.answer; }).join(' / ');
-          html += '<div style="margin-top:6px;font-size:13px;font-weight:800;color:#0369a1;">Đáp án chuẩn: ' + answersStr + '</div>';
+          html += '<div style="margin-top:6px;font-size:13px;font-weight:800;color:#0369a1;">Đáp án chuẩn: ' + allBlanks.map(function (b) { return b.answer; }).join(' / ') + '</div>';
         }
       }
       html += '</div>';
@@ -797,8 +880,8 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 6: Let's play Board race
-    html += '<section class="activity-card" id="l2-board-race">';
+    // Act 6: Board race
+    html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act6.title + '</h3><div class="activity-sub">' + acts.act6.vnTitle + '</div></div>';
     html += '    <span class="badge badge-orange">Trò chơi phân loại</span>';
@@ -843,6 +926,19 @@
     body.innerHTML = html;
 
     wireDialogueEvents(body.querySelector('#l2-act1-wrap'), acts.act1, 'Lesson 2', 'u11_l2_act1', ctx);
+    wireTrackBars(body, {
+      u11_l2_act2_track: function () {
+        App.Audio.speakSequence(acts.act2.cards.map(function (c) { return { text: c.word + '. ' + c.q + ' ' + c.a, pauseMs: 350 }; }));
+      },
+      u11_l2_act4_track: function () {
+        const seq = [];
+        acts.act4.audioItems.forEach(function (a) {
+          seq.push({ text: 'Number ' + a.num, pauseMs: 300 });
+          a.lines.forEach(function (l) { seq.push({ text: l.text, voiceVariant: l.voiceVariant, pauseMs: 300 }); });
+        });
+        App.Audio.speakSequence(seq);
+      }
+    });
 
     body.querySelectorAll('[data-l2-card]').forEach(function (el) {
       el.addEventListener('click', function () {
@@ -855,9 +951,7 @@
     });
 
     body.querySelectorAll('[data-speak-num]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        App.Audio.speak(el.getAttribute('data-speak-num'));
-      });
+      el.addEventListener('click', function () { App.Audio.speak(el.getAttribute('data-speak-num')); });
     });
 
     body.querySelector('#l2-act2-done').addEventListener('click', function () {
@@ -876,7 +970,6 @@
       });
     });
 
-    // Act 3
     body.querySelectorAll('[data-l2-hs]').forEach(function (pin) {
       pin.addEventListener('click', function () {
         const id = pin.getAttribute('data-l2-hs');
@@ -911,7 +1004,6 @@
       });
     }
 
-    // Act 4
     body.querySelectorAll('[data-l2-num-audio]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const aItem = acts.act4.audioItems[Number(btn.getAttribute('data-l2-num-audio'))];
@@ -969,18 +1061,14 @@
       });
     }
 
-    // Act 5
     const blankOrder = ['b2', 'b3a', 'b3b', 'b4a', 'b4b', 'b4c'];
     body.querySelectorAll('[data-l2-blank]').forEach(function (el) {
       el.addEventListener('click', function () {
         if (state.l2Act5Checked) return;
         App.Audio.playClick();
         const id = el.getAttribute('data-l2-blank');
-        if (state.l2Act5ActiveBlank === id && state.l2Act5Answers[id]) {
-          state.l2Act5Answers[id] = '';
-        } else {
-          state.l2Act5ActiveBlank = id;
-        }
+        if (state.l2Act5ActiveBlank === id && state.l2Act5Answers[id]) state.l2Act5Answers[id] = '';
+        else state.l2Act5ActiveBlank = id;
         renderLesson2(body, ctx);
       });
     });
@@ -997,10 +1085,7 @@
       });
     });
     body.querySelectorAll('[data-l2-cake-speak]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const it = acts.act5.items[Number(btn.getAttribute('data-l2-cake-speak'))];
-        App.Audio.speak(it.spoken);
-      });
+      btn.addEventListener('click', function () { App.Audio.speak(acts.act5.items[Number(btn.getAttribute('data-l2-cake-speak'))].spoken); });
     });
     body.querySelector('#l2-act5-check').addEventListener('click', function () {
       const expected = { b2: 'twelve', b3a: 'old', b3b: 'eighteen', b4a: 'How', b4b: 'old', b4c: 'fifteen' };
@@ -1038,7 +1123,6 @@
       });
     }
 
-    // Act 6: Board race
     const startBrBtn = body.querySelector('#l2-br-start');
     if (startBrBtn) {
       startBrBtn.addEventListener('click', function () {
@@ -1049,9 +1133,7 @@
     }
     const brSpeakBtn = body.querySelector('#l2-br-speak');
     if (brSpeakBtn) {
-      brSpeakBtn.addEventListener('click', function () {
-        App.Audio.speak(acts.act6.cards[state.boardRace.idx].word);
-      });
+      brSpeakBtn.addEventListener('click', function () { App.Audio.speak(acts.act6.cards[state.boardRace.idx].word); });
     }
     body.querySelectorAll('[data-br-pick]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1098,19 +1180,20 @@
 
     let html = renderGrammarTip(lesson);
 
-    // Act 1: Listen and repeat (Phonics)
+    // Act 1
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act1.title + '</h3><div class="activity-sub">' + acts.act1.vnTitle + '</div></div>';
     html += '    <button class="btn btn-green btn-sm" id="l3-act1-done">✅ Đã luyện phát âm (+3 ⭐)</button>';
     html += '  </div>';
+    html += renderTrackBar('u11_l3_act1_track', acts.act1.audioSrc, acts.act1.trackLabel);
     html += '  <div class="scenes-grid">';
     acts.act1.phonics.forEach(function (ph, idx) {
       const highlightedWord = ph.word.replace(ph.highlight, '<span style="color:#dc2626;text-decoration:underline;">' + ph.highlight + '</span>');
       html += '<div class="scene-box" style="display:flex;flex-direction:column;gap:8px;">';
       html += '  <div style="display:flex;align-items:center;justify-content:space-between;">';
       html += '    <span style="font-size:28px;font-weight:900;color:#dc2626;">' + ph.sound + ' <span style="font-size:15px;color:#64748b;">' + ph.ipa + '</span></span>';
-      html += '    <button class="speak-btn" data-l3-ph="' + idx + '">🔊 Nghe từ & câu</button>';
+      html += '    <button class="speak-btn" data-l3-ph="' + idx + '">🔊 Nghe từ &amp; câu</button>';
       html += '  </div>';
       html += '  <div style="font-size:24px;font-weight:900;">' + highlightedWord + '</div>';
       html += '  <div style="font-size:18px;font-weight:800;color:#0369a1;">' + ph.sentence + '</div>';
@@ -1120,18 +1203,19 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 2: Listen and circle
+    // Act 2
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act2.title + '</h3><div class="activity-sub">' + acts.act2.vnTitle + '</div></div>';
     html += '    <span class="badge badge-pink">Chấm điểm ngay</span>';
     html += '  </div>';
+    html += renderTrackBar('u11_l3_act2_track', acts.act2.audioSrc, acts.act2.trackLabel);
     acts.act2.questions.forEach(function (q, qIdx) {
       const picked = state.l3Act2Answers[q.id];
       html += '<div style="padding:14px;border:2px solid #e2e8f0;border-radius:16px;margin-bottom:14px;background:#fafcff;">';
       html += '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">';
       html += '    <strong>Câu ' + q.num + ': Nghe và chọn đáp án được đọc</strong>';
-      html += '    <button class="speak-btn" data-l3-q-audio="' + qIdx + '">🔊 Nghe câu ' + q.num + '</button>';
+      html += '    <button class="speak-btn" data-l3-q-audio="' + qIdx + '">🔊 Đọc riêng câu ' + q.num + '</button>';
       html += '  </div>';
       html += '  <div class="option-grid">';
       q.options.forEach(function (opt) {
@@ -1159,15 +1243,16 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 3: Let's chant
+    // Act 3: Let's chant with real Track 11!
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act3.title + '</h3><div class="activity-sub">' + acts.act3.vnTitle + '</div></div>';
     html += '    <div style="display:flex;gap:8px;flex-wrap:wrap;">';
-    html += '      <button class="btn btn-orange btn-sm" id="l3-chant-play">🥁 Đọc vè theo nhịp</button>';
+    html += '      <button class="btn btn-orange btn-sm" id="l3-chant-play">🥁 Đọc từng dòng theo nhịp</button>';
     html += '      <button class="btn btn-green btn-sm" id="l3-chant-done">✅ Đã đọc vè (+3 ⭐)</button>';
     html += '    </div>';
     html += '  </div>';
+    html += renderTrackBar('u11_l3_act3_track', acts.act3.audioSrc, acts.act3.trackLabel);
     html += '  <div class="scenes-grid">';
     html += '    <div>';
     let cIdx = 0;
@@ -1189,7 +1274,7 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 4: Read and complete
+    // Act 4
     html += '<section class="activity-card">';
     html += '  <div class="activity-header">';
     html += '    <div><h3 class="activity-title">' + acts.act4.title + '</h3><div class="activity-sub">' + acts.act4.vnTitle + '</div></div>';
@@ -1227,7 +1312,7 @@
     html += '  </div>';
     html += '</section>';
 
-    // Act 5: Let's write
+    // Act 5
     const w = state.l3Write;
     const defaultName = w.myName || App.Sync.getStudentName();
     html += '<section class="activity-card">';
@@ -1252,11 +1337,11 @@
     html += '  </div>';
     html += '  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">';
     html += '    <button class="speak-btn" id="l3-write-speak">🔊 Nghe đoạn viết của em</button>';
-    html += '    <button class="btn btn-green" id="l3-write-save">✅ Hoàn thành & Lưu bài viết (+3 ⭐)</button>';
+    html += '    <button class="btn btn-green" id="l3-write-save">✅ Hoàn thành &amp; Lưu bài viết (+3 ⭐)</button>';
     html += '  </div>';
     html += '</section>';
 
-    // Act 6: Project My family photo
+    // Act 6
     const pr = state.l3Project;
     const projectSpeech = 'Hello! My name is ' + defaultName + '. Look at my family photo. This is my father. He is ' + pr.fatherAge + ' years old. This is my mother. She is ' + pr.motherAge + ' years old. This is my ' + pr.siblingType + '. ' + (pr.siblingType === 'brother' ? 'He' : 'She') + ' is ' + pr.siblingAge + ' years old. And this is me. I am ' + pr.myAge + ' years old. I love my family!';
     html += '<section class="activity-card">';
@@ -1285,7 +1370,20 @@
 
     body.innerHTML = html;
 
-    // Act 1 events
+    wireTrackBars(body, {
+      u11_l3_act1_track: function () {
+        App.Audio.speakSequence(acts.act1.phonics.map(function (ph) { return { text: ph.word + '. ' + ph.sentence, pauseMs: 320 }; }));
+      },
+      u11_l3_act2_track: function () {
+        App.Audio.speakSequence(acts.act2.questions.map(function (q) { return { text: q.num + '. ' + q.audioText, pauseMs: 420 }; }));
+      },
+      u11_l3_act3_track: function () {
+        const lines = [];
+        acts.act3.stanzas.forEach(function (st) { st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 220 }); }); });
+        App.Audio.speakSequence(lines);
+      }
+    });
+
     body.querySelectorAll('[data-l3-ph]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const ph = acts.act1.phonics[Number(btn.getAttribute('data-l3-ph'))];
@@ -1308,7 +1406,6 @@
       });
     });
 
-    // Act 2 events
     body.querySelectorAll('[data-l3-q-audio]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const q = acts.act2.questions[Number(btn.getAttribute('data-l3-q-audio'))];
@@ -1357,7 +1454,6 @@
       });
     }
 
-    // Act 3 chant
     body.querySelectorAll('[data-l3-chant]').forEach(function (el) {
       el.addEventListener('click', function () {
         App.Audio.playBeatTick(true);
@@ -1366,9 +1462,7 @@
     });
     body.querySelector('#l3-chant-play').addEventListener('click', function () {
       const lines = [];
-      acts.act3.stanzas.forEach(function (st) {
-        st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 220 }); });
-      });
+      acts.act3.stanzas.forEach(function (st) { st.forEach(function (ln) { lines.push({ text: ln.en, pauseMs: 220 }); }); });
       App.Audio.speakSequence(lines, function (idx) {
         body.querySelectorAll('[data-l3-chant]').forEach(function (el) { el.classList.remove('active-line'); });
         if (idx >= 0) {
@@ -1390,15 +1484,12 @@
         maxScore: 1,
         stars: 3,
         durationSeconds: 30,
-        details: 'Đã luyện đọc vè nhịp điệu Let\'s chant'
+        details: "Đã luyện đọc vè nhịp điệu Let's chant"
       });
     });
 
-    // Act 4 Read and complete
     const l3Blanks = ['r1', 'r2', 'r3', 'r4'];
-    body.querySelector('#l3-act4-speak').addEventListener('click', function () {
-      App.Audio.speak(acts.act4.fullText);
-    });
+    body.querySelector('#l3-act4-speak').addEventListener('click', function () { App.Audio.speak(acts.act4.fullText); });
     body.querySelectorAll('[data-l3-blank]').forEach(function (el) {
       el.addEventListener('click', function () {
         if (state.l3Act4Checked) return;
@@ -1456,7 +1547,6 @@
       });
     }
 
-    // Act 5 Let's write
     function syncWriteInputs() {
       state.l3Write.myName = body.querySelector('#lw-name').value;
       state.l3Write.myAge = body.querySelector('#lw-age').value;
@@ -1486,9 +1576,7 @@
       const ra = (s.relAge || 'twelve').trim();
       return 'My name is ' + nm + '. I am ' + ag + ' years old. My ' + s.relType + ' is ' + rn + '. ' + s.relPronoun + ' is ' + ra + ' years old.';
     }
-    body.querySelector('#l3-write-speak').addEventListener('click', function () {
-      App.Audio.speak(buildWrittenParagraph());
-    });
+    body.querySelector('#l3-write-speak').addEventListener('click', function () { App.Audio.speak(buildWrittenParagraph()); });
     body.querySelector('#l3-write-save').addEventListener('click', function () {
       syncWriteInputs();
       if (!state.l3Write.myName.trim() || !state.l3Write.myAge.trim() || !state.l3Write.relName.trim() || !state.l3Write.relAge.trim()) {
@@ -1513,7 +1601,6 @@
       });
     });
 
-    // Act 6 Project
     function syncProjectInputs() {
       state.l3Project.fatherAge = body.querySelector('#pr-father').value || '38';
       state.l3Project.motherAge = body.querySelector('#pr-mother').value || '36';
@@ -1545,6 +1632,709 @@
         stars: 3,
         durationSeconds: 45,
         details: projectSpeech
+      });
+    });
+  }
+
+  /* ======================== WORKBOOK (SÁCH BÀI TẬP) ======================== */
+  function renderWorkbook(body, ctx) {
+    const wb = getUnit().workbook;
+    const startTime = Date.now();
+    let html = '';
+
+    html += '<div class="grammar-box" style="background:linear-gradient(135deg,#fdf2f8,#fff7ed);border-color:#f9a8d4;">';
+    html += '  <h3 style="color:#be185d;">📓 ' + wb.title + '</h3>';
+    html += '  <div style="font-size:14px;font-weight:700;color:#831843;">' + wb.pages + ' • Đầy đủ 5 phần A, B, C, D, E chấm bài ngay và lưu kết quả lên Google Sheets!</div>';
+    html += '</div>';
+
+    // A1. Complete and say
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.a1.title + '</h3><div class="activity-sub">' + wb.a1.vnTitle + '</div></div><span class="badge badge-pink">A. Phonics &amp; Vocabulary</span></div>';
+    html += '  <div class="scenes-grid">';
+    wb.a1.items.forEach(function (it) {
+      const picked = state.sbtA1Answers[it.id] || '';
+      const ok = state.sbtA1Checked && picked === it.answer;
+      html += '<div class="scene-box" style="text-align:center;">';
+      html += '  <span class="badge badge-blue">' + it.label + '</span>';
+      html += '  <div style="font-size:28px;font-weight:900;margin:10px 0;">' + it.prefix + '<span class="blank-slot ' + (picked ? 'filled ' : '') + (state.sbtA1Checked ? (ok ? 'correct' : 'wrong') : '') + '">' + (picked || '___') + '</span>' + it.suffix + '</div>';
+      html += '  <div style="display:flex;justify-content:center;gap:10px;">';
+      wb.a1.choices.forEach(function (ch) {
+        html += '<button class="word-tile ' + (picked === ch ? 'active-tile' : '') + '" data-a1-pick="' + it.id + ':' + ch + '">' + ch + '</button>';
+      });
+      html += '  </div>';
+      if (state.sbtA1Checked) {
+        html += '<div style="margin-top:8px;"><button class="speak-btn" data-speak-text="' + it.fullWord + '">🔊 ' + it.fullWord + ' (' + it.vn + ')</button></div>';
+      }
+      html += '</div>';
+    });
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-a1-check">✔️ Chấm điểm A1</button>';
+    if (state.sbtA1Checked) html += '<button class="btn btn-outline" id="sbt-a1-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // A2. Look, write and read (anagram letters)
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.a2.title + '</h3><div class="activity-sub">' + wb.a2.vnTitle + '</div></div><span class="badge badge-pink">Chạm chọn hoặc gõ chữ</span></div>';
+    html += '  <div class="scenes-grid">';
+    wb.a2.items.forEach(function (it) {
+      const val = (state.sbtA2Answers[it.id] || '').trim();
+      const ok = state.sbtA2Checked && val.toLowerCase() === it.answer;
+      html += '<div class="scene-box" style="display:flex;align-items:center;gap:14px;">';
+      html += '  <img src="' + it.img + '" alt="' + it.answer + '" style="width:76px;height:76px;object-fit:contain;border-radius:50%;flex-shrink:0;">';
+      html += '  <div style="flex:1;">';
+      html += '    <div style="font-weight:900;color:#0369a1;">' + it.num + '. <span style="letter-spacing:2px;color:#ea580c;">' + it.scrambled + '</span></div>';
+      html += '    <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Gợi ý: ' + it.hint + '</div>';
+      html += '    <input class="text-input" style="min-height:42px;padding:6px 12px;' + (state.sbtA2Checked ? (ok ? 'border-color:#16a34a;background:#dcfce7;' : 'border-color:#dc2626;background:#fee2e2;') : '') + '" data-a2-input="' + it.id + '" value="' + ctx.escapeHtml(val) + '" placeholder="Gõ từ đúng...">';
+      if (state.sbtA2Checked) {
+        html += '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;">';
+        html += ok ? '<span class="badge badge-green">✅ Đúng!</span>' : '<span class="badge badge-orange">Đáp án: ' + it.answer + '</span>';
+        html += '<button class="speak-btn" data-speak-text="' + it.answer + '">🔊 ' + it.answer + '</button></div>';
+      }
+      html += '  </div>';
+      html += '</div>';
+    });
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-a2-check">✔️ Chấm điểm A2</button>';
+    if (state.sbtA2Checked) html += '<button class="btn btn-outline" id="sbt-a2-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // A3. Look, complete and read (SBT cakes)
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.a3.title + '</h3><div class="activity-sub">' + wb.a3.vnTitle + '</div></div><span class="badge badge-pink">Chạm ô trống rồi chạm số</span></div>';
+    html += '  <div class="word-bank">';
+    wb.a3.wordBank.forEach(function (w) {
+      html += '<button class="word-tile" data-a3-bank="' + w + '">' + w + '</button>';
+    });
+    html += '  </div>';
+    html += '  <div class="scenes-grid">';
+    wb.a3.items.forEach(function (it) {
+      const val = state.sbtA3Answers[it.id] || '';
+      const ok = state.sbtA3Checked && (it.freeChoice ? val.trim().length > 0 : val.toLowerCase() === it.answer);
+      let cls = 'blank-slot';
+      if (val) cls += ' filled';
+      if (state.sbtA3Active === it.id && !state.sbtA3Checked) cls += ' active-blank';
+      if (state.sbtA3Checked) cls += ok ? ' correct' : ' wrong';
+      html += '<div class="scene-box" style="display:flex;align-items:center;gap:12px;">';
+      html += '  <img src="' + it.img + '" alt="Cake" style="width:86px;height:86px;object-fit:contain;flex-shrink:0;">';
+      html += '  <div>';
+      html += '    <div style="font-weight:800;font-size:16px;">' + it.num + '. ' + it.prefix + '<span class="' + cls + '" data-a3-blank="' + it.id + '">' + (val || '____') + '</span>' + it.suffix + '</div>';
+      if (it.note) html += '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + it.note + '</div>';
+      if (state.sbtA3Checked) {
+        html += '<div style="margin-top:6px;"><span class="badge ' + (ok ? 'badge-green' : 'badge-orange') + '">' + (ok ? '✅ Đúng' : 'Đáp án: ' + it.answer) + '</span></div>';
+      }
+      html += '  </div>';
+      html += '</div>';
+    });
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-a3-check">✔️ Chấm điểm A3</button>';
+    if (state.sbtA3Checked) html += '<button class="btn btn-outline" id="sbt-a3-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // B1. Read and match
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.b1.title + '</h3><div class="activity-sub">' + wb.b1.vnTitle + ' (Chạm vế trái rồi chạm vế phải)</div></div><span class="badge badge-blue">B. Sentence Patterns</span></div>';
+    html += '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+    html += '    <div style="display:grid;gap:8px;">';
+    wb.b1.left.forEach(function (l) {
+      const picked = state.sbtB1Answers[l.num];
+      const isAct = state.sbtB1ActiveLeft === l.num && !state.sbtB1Checked;
+      let style = 'justify-content:space-between;text-align:left;';
+      if (state.sbtB1Checked) style += picked === l.answer ? 'border-color:#16a34a;background:#dcfce7;' : 'border-color:#dc2626;background:#fee2e2;';
+      else if (isAct) style += 'border-color:#f97316;background:#fff7ed;';
+      html += '<button class="option-btn" style="flex-direction:row;' + style + '" data-b1-left="' + l.num + '"><span><strong>' + l.num + '.</strong> ' + ctx.escapeHtml(l.text) + '</span><span class="badge badge-orange">' + (picked || '?') + '</span></button>';
+    });
+    html += '    </div><div style="display:grid;gap:8px;">';
+    wb.b1.right.forEach(function (r) {
+      html += '<button class="option-btn" style="flex-direction:row;justify-content:flex-start;text-align:left;" data-b1-right="' + r.key + '"><span class="badge badge-blue">' + r.key + '</span> <span>' + ctx.escapeHtml(r.text) + '</span></button>';
+    });
+    html += '    </div>';
+    html += '  </div>';
+    if (state.sbtB1Checked) {
+      html += '<div class="feedback-box info">Đáp án chuẩn SBT: 1–d • 2–a • 3–e • 4–b • 5–c</div>';
+    }
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-b1-check">✔️ Chấm điểm B1</button>';
+    if (state.sbtB1Checked) html += '<button class="btn btn-outline" id="sbt-b1-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // B2. Read and circle
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.b2.title + '</h3><div class="activity-sub">' + wb.b2.vnTitle + '</div></div><span class="badge badge-blue">4 câu trắc nghiệm</span></div>';
+    html += '  <div class="scenes-grid">';
+    wb.b2.items.forEach(function (it) {
+      const picked = state.sbtB2Answers[it.id];
+      html += '<div class="scene-box">';
+      html += '  <div style="font-weight:800;font-size:17px;margin-bottom:8px;">' + it.num + '. ' + ctx.escapeHtml(it.prompt) + '</div>';
+      html += '  <div style="display:flex;gap:10px;">';
+      it.options.forEach(function (opt) {
+        let cls = 'option-btn';
+        if (state.sbtB2Checked) {
+          if (opt.key === it.answer) cls += ' correct';
+          else if (picked === opt.key) cls += ' wrong';
+        } else if (picked === opt.key) cls += ' selected';
+        html += '<button class="' + cls + '" style="flex:1;min-height:46px;" data-b2-pick="' + it.id + ':' + opt.key + '">' + opt.key + '. ' + opt.text + '</button>';
+      });
+      html += '  </div>';
+      if (state.sbtB2Checked) {
+        html += '<div style="margin-top:8px;font-size:13px;font-weight:700;color:' + (picked === it.answer ? '#15803d' : '#b91c1c') + ';">' + (picked === it.answer ? '✅ Đúng! ' : '❌ Sai. ') + it.explain + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-b2-check">✔️ Chấm điểm B2</button>';
+    if (state.sbtB2Checked) html += '<button class="btn btn-outline" id="sbt-b2-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // B3. Make sentences
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.b3.title + '</h3><div class="activity-sub">' + wb.b3.vnTitle + '</div></div><span class="badge badge-blue">Xếp câu trên iPad</span></div>';
+    wb.b3.items.forEach(function (it) {
+      const built = state.sbtB3Built[it.id] || [];
+      const builtStr = built.join(' ');
+      const ok = state.sbtB3Checked && builtStr === it.answer;
+      const usedSet = {};
+      built.forEach(function (b) { usedSet[b] = (usedSet[b] || 0) + 1; });
+      html += '<div class="scene-box" style="margin-bottom:12px;">';
+      html += '  <div style="font-weight:800;margin-bottom:8px;">' + it.num + '. ' + ctx.escapeHtml(it.tokens.join(' / ')) + '</div>';
+      html += '  <div style="min-height:48px;padding:8px 12px;border-radius:12px;border:2px dashed ' + (state.sbtB3Checked ? (ok ? '#16a34a' : '#dc2626') : '#38bdf8') + ';background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">';
+      if (!built.length) html += '<span style="color:#94a3b8;font-size:14px;">Chạm từng cụm từ bên dưới để xếp câu...</span>';
+      built.forEach(function (tok, idx) {
+        html += '<button class="word-tile active-tile" style="min-height:38px;padding:4px 12px;font-size:15px;" data-b3-rem="' + it.id + ':' + idx + '">' + ctx.escapeHtml(tok) + '</button>';
+      });
+      html += '  </div>';
+      html += '  <div style="display:flex;flex-wrap:wrap;gap:6px;">';
+      it.tokens.forEach(function (tok) {
+        const isUsed = built.indexOf(tok) !== -1;
+        html += '<button class="word-tile ' + (isUsed ? 'used' : '') + '" style="min-height:38px;padding:4px 12px;font-size:15px;" ' + (isUsed ? 'disabled' : '') + ' data-b3-add="' + it.id + '" data-tok="' + ctx.escapeHtml(tok) + '">' + ctx.escapeHtml(tok) + '</button>';
+      });
+      html += '  </div>';
+      if (state.sbtB3Checked) {
+        html += '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">';
+        html += ok ? '<span class="badge badge-green">✅ Đúng!</span>' : '<span class="badge badge-orange">Đúng là: ' + ctx.escapeHtml(it.spoken) + '</span>';
+        html += '<button class="speak-btn" data-speak-text="' + ctx.escapeHtml(it.spoken) + '">🔊 Nghe câu chuẩn</button></div>';
+      }
+      html += '</div>';
+    });
+    html += '  <div style="display:flex;gap:10px;margin-top:8px;">';
+    html += '    <button class="btn btn-primary" id="sbt-b3-check">✔️ Chấm điểm B3</button>';
+    if (state.sbtB3Checked) html += '<button class="btn btn-outline" id="sbt-b3-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // C. Speaking
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.c1.title + '</h3><div class="activity-sub">' + wb.c1.vnTitle + '</div></div><button class="btn btn-green btn-sm" id="sbt-c1-done">✅ Đã luyện nói (+3 ⭐)</button></div>';
+    html += '  <div class="scenes-grid">';
+    wb.c1.items.forEach(function (it) {
+      const picked = state.sbtC1Answers[it.id];
+      html += '<div class="scene-box">';
+      html += '  <span class="badge badge-orange" style="margin-bottom:8px;">Tranh ' + it.label + '</span>';
+      html += '  <img class="scene-img" src="' + it.img + '" alt="Speaking ' + it.label + '">';
+      html += '  <div style="font-weight:800;margin-bottom:8px;">' + it.q + ' → ' + it.prefix + '<strong>' + (picked || '____') + '</strong>' + it.suffix + '</div>';
+      html += '  <div style="display:flex;flex-wrap:wrap;gap:8px;">';
+      it.options.forEach(function (opt) {
+        let cls = 'word-tile';
+        if (picked === opt) cls += opt === it.answer ? ' active-tile' : '';
+        html += '<button class="' + cls + '" data-c1-pick="' + it.id + '" data-opt="' + ctx.escapeHtml(opt) + '">' + ctx.escapeHtml(opt) + '</button>';
+      });
+      html += '  </div>';
+      if (picked) {
+        const ok = picked === it.answer;
+        html += '<div class="feedback-box ' + (ok ? 'ok' : 'err') + '" style="margin-top:8px;">' + (ok ? '✅ Chuẩn rồi! ' + it.spoken : '💡 Nhìn ảnh trên tablet gợi ý: "' + it.answer + '" nhé!') + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '  </div>';
+    html += '</section>';
+
+    // D1. Read and match
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.d1.title + '</h3><div class="activity-sub">' + wb.d1.vnTitle + '</div></div><span class="badge badge-green">D. Reading</span></div>';
+    html += '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+    html += '    <div style="display:grid;gap:8px;">';
+    wb.d1.left.forEach(function (l) {
+      const picked = state.sbtD1Answers[l.num];
+      const isAct = state.sbtD1ActiveLeft === l.num && !state.sbtD1Checked;
+      let style = 'justify-content:space-between;text-align:left;';
+      if (state.sbtD1Checked) style += picked === l.answer ? 'border-color:#16a34a;background:#dcfce7;' : 'border-color:#dc2626;background:#fee2e2;';
+      else if (isAct) style += 'border-color:#f97316;background:#fff7ed;';
+      html += '<button class="option-btn" style="flex-direction:row;' + style + '" data-d1-left="' + l.num + '"><span><strong>' + l.num + '.</strong> ' + ctx.escapeHtml(l.text) + '</span><span class="badge badge-orange">' + (picked || '?') + '</span></button>';
+    });
+    html += '    </div><div style="display:grid;gap:8px;">';
+    wb.d1.right.forEach(function (r) {
+      html += '<button class="option-btn" style="flex-direction:row;justify-content:flex-start;text-align:left;" data-d1-right="' + r.key + '"><span class="badge badge-blue">' + r.key + '</span> <span>' + ctx.escapeHtml(r.text) + '</span></button>';
+    });
+    html += '    </div>';
+    html += '  </div>';
+    if (state.sbtD1Checked) html += '<div class="feedback-box info">Đáp án chuẩn SBT: 1–c • 2–d • 3–a • 4–b</div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-d1-check">✔️ Chấm điểm D1</button>';
+    if (state.sbtD1Checked) html += '<button class="btn btn-outline" id="sbt-d1-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // D2. Read and complete
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.d2.title + '</h3><div class="activity-sub">' + wb.d2.vnTitle + '</div></div><button class="speak-btn" data-speak-text="' + ctx.escapeHtml(wb.d2.fullText) + '">🔊 Nghe đoạn văn</button></div>';
+    html += '  <div class="word-bank">';
+    wb.d2.wordBank.forEach(function (w) {
+      html += '<button class="word-tile" data-d2-bank="' + w + '">' + w + '</button>';
+    });
+    html += '  </div>';
+    html += '  <div class="scenes-grid" style="align-items:center;">';
+    html += '    <div style="font-size:18px;font-weight:700;line-height:2.2;background:#fff7ed;padding:18px;border-radius:16px;border:2px solid #fed7aa;">';
+    wb.d2.segments.forEach(function (seg) {
+      if (seg.text) html += ctx.escapeHtml(seg.text);
+      else {
+        const val = state.sbtD2Answers[seg.blankId] || '';
+        let cls = 'blank-slot';
+        if (val) cls += ' filled';
+        if (state.sbtD2Active === seg.blankId && !state.sbtD2Checked) cls += ' active-blank';
+        if (state.sbtD2Checked) cls += val.toLowerCase() === seg.answer ? ' correct' : ' wrong';
+        html += '<span class="' + cls + '" data-d2-blank="' + seg.blankId + '">' + (val || '____') + '</span>';
+      }
+    });
+    html += '    </div>';
+    html += '    <img src="' + wb.d2.img + '" alt="Nam holding photo" style="max-height:240px;margin:0 auto;">';
+    html += '  </div>';
+    if (state.sbtD2Checked) html += '<div class="feedback-box info">Đáp án chuẩn SBT: (1) sister • (2) years • (3) brother • (4) eleven</div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-d2-check">✔️ Chấm điểm D2</button>';
+    if (state.sbtD2Checked) html += '<button class="btn btn-outline" id="sbt-d2-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // E1. Look and write
+    const e1Slot = function (id, expected) {
+      const val = state.sbtE1Answers[id] || '';
+      let cls = 'blank-slot';
+      if (val) cls += ' filled';
+      if (state.sbtE1Active === id && !state.sbtE1Checked) cls += ' active-blank';
+      if (state.sbtE1Checked) cls += val.toLowerCase() === expected.toLowerCase() ? ' correct' : ' wrong';
+      return '<span class="' + cls + '" data-e1-blank="' + id + '">' + (val || '____') + '</span>';
+    };
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.e1.title + '</h3><div class="activity-sub">' + wb.e1.vnTitle + '</div></div><span class="badge badge-orange">E. Writing</span></div>';
+    html += '  <div class="word-bank">';
+    wb.e1.wordBank.forEach(function (w) {
+      html += '<button class="word-tile" data-e1-bank="' + ctx.escapeHtml(w) + '">' + ctx.escapeHtml(w) + '</button>';
+    });
+    html += '  </div>';
+    html += '  <div class="scenes-grid">';
+    html += '    <div class="scene-box">';
+    html += '      <img src="' + wb.e1.imgs[0] + '" alt="Sister age 6" style="max-height:150px;margin:0 auto 10px;">';
+    html += '      <div style="line-height:2.2;font-weight:700;">';
+    html += '        <div><strong>Mai:</strong> Who\'s (1) ' + e1Slot('e1_1', 'this') + ' ?</div>';
+    html += '        <div><strong>Ben:</strong> It\'s my (2) ' + e1Slot('e1_2', 'sister') + ' .</div>';
+    html += '        <div><strong>Mai:</strong> How old is she?</div>';
+    html += '        <div><strong>Ben:</strong> (3) ' + e1Slot('e1_3', "She's six years old") + ' .</div>';
+    html += '      </div>';
+    html += '    </div>';
+    html += '    <div class="scene-box">';
+    html += '      <img src="' + wb.e1.imgs[1] + '" alt="Brother age 20" style="max-height:175px;margin:0 auto 10px;">';
+    html += '      <div style="line-height:2.2;font-weight:700;">';
+    html += '        <div><strong>Mai:</strong> Who\'s (4) ' + e1Slot('e1_4', 'that') + ' ?</div>';
+    html += '        <div><strong>Linh:</strong> (5) ' + e1Slot('e1_5', "It's my brother") + ' .</div>';
+    html += '        <div><strong>Mai:</strong> How old is he?</div>';
+    html += '        <div><strong>Linh:</strong> He\'s (6) ' + e1Slot('e1_6', 'twenty years old') + ' .</div>';
+    html += '      </div>';
+    html += '    </div>';
+    html += '  </div>';
+    if (state.sbtE1Checked) html += '<div class="feedback-box info">Đáp án SBT: (1) this • (2) sister • (3) She\'s six years old • (4) that • (5) It\'s my brother • (6) twenty years old</div>';
+    html += '  <div style="display:flex;gap:10px;margin-top:14px;">';
+    html += '    <button class="btn btn-primary" id="sbt-e1-check">✔️ Chấm điểm E1</button>';
+    if (state.sbtE1Checked) html += '<button class="btn btn-outline" id="sbt-e1-retry">🔄 Làm lại</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    // E2. Write about you and a family member
+    const e2 = state.sbtE2;
+    html += '<section class="activity-card">';
+    html += '  <div class="activity-header"><div><h3 class="activity-title">' + wb.e2.title + '</h3><div class="activity-sub">' + wb.e2.vnTitle + '</div></div><button class="btn btn-soft btn-sm" id="sbt-e2-sample">✨ Điền mẫu</button></div>';
+    html += '  <div style="background:#fffbeb;border:2px dashed #fbbf24;border-radius:16px;padding:16px;display:grid;gap:10px;font-weight:800;">';
+    html += '    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><span>I am</span><input class="text-input" style="max-width:170px;" id="e2-name" placeholder="Tên bé" value="' + ctx.escapeHtml(e2.myName) + '"><span>.</span></div>';
+    html += '    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><span>I am</span><input class="text-input" style="max-width:140px;" id="e2-age" placeholder="eight / 8" value="' + ctx.escapeHtml(e2.myAge) + '"><span>years old.</span></div>';
+    html += '    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><span>This is my</span><select class="text-input" style="max-width:140px;" id="e2-mem"><option value="mother" ' + (e2.member === 'mother' ? 'selected' : '') + '>mother</option><option value="father" ' + (e2.member === 'father' ? 'selected' : '') + '>father</option><option value="sister" ' + (e2.member === 'sister' ? 'selected' : '') + '>sister</option><option value="brother" ' + (e2.member === 'brother' ? 'selected' : '') + '>brother</option></select><span>. ' + ((e2.member === 'father' || e2.member === 'brother') ? 'He' : 'She') + ' is</span><input class="text-input" style="max-width:140px;" id="e2-memage" placeholder="35 / twelve" value="' + ctx.escapeHtml(e2.memberAge) + '"><span>years old.</span></div>';
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">';
+    html += '    <button class="speak-btn" id="sbt-e2-speak">🔊 Nghe câu đã viết</button>';
+    html += '    <button class="btn btn-green" id="sbt-e2-save">✅ Hoàn thành &amp; Lưu E2 (+3 ⭐)</button>';
+    html += '  </div>';
+    html += '</section>';
+
+    body.innerHTML = html;
+
+    // Generic speak buttons
+    body.querySelectorAll('[data-speak-text]').forEach(function (btn) {
+      btn.addEventListener('click', function () { App.Audio.speak(btn.getAttribute('data-speak-text')); });
+    });
+
+    // A1 events
+    body.querySelectorAll('[data-a1-pick]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtA1Checked) return;
+        App.Audio.playClick();
+        const parts = btn.getAttribute('data-a1-pick').split(':');
+        state.sbtA1Answers[parts[0]] = parts[1];
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-a1-check').addEventListener('click', function () {
+      let score = 0;
+      wb.a1.items.forEach(function (it) { if (state.sbtA1Answers[it.id] === it.answer) score++; });
+      state.sbtA1Checked = true;
+      if (score === 2) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_a1', activityName: 'SBT ' + wb.a1.title,
+        mode: 'Luyện tập', score: score, maxScore: 2, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: 'a: ' + (state.sbtA1Answers.a1_a || 'trống') + ' | b: ' + (state.sbtA1Answers.a1_b || 'trống')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const a1Re = body.querySelector('#sbt-a1-retry');
+    if (a1Re) a1Re.addEventListener('click', function () { state.sbtA1Answers = { a1_a: '', a1_b: '' }; state.sbtA1Checked = false; renderWorkbook(body, ctx); });
+
+    // A2 events
+    body.querySelectorAll('[data-a2-input]').forEach(function (inp) {
+      inp.addEventListener('input', function () { state.sbtA2Answers[inp.getAttribute('data-a2-input')] = inp.value; });
+    });
+    body.querySelector('#sbt-a2-check').addEventListener('click', function () {
+      let score = 0;
+      const details = [];
+      wb.a2.items.forEach(function (it) {
+        const v = (state.sbtA2Answers[it.id] || '').trim().toLowerCase();
+        const ok = v === it.answer;
+        if (ok) score++;
+        details.push(it.num + ':' + (ok ? 'Đ' : 'S(' + (v || 'trống') + ')'));
+      });
+      state.sbtA2Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_a2', activityName: 'SBT ' + wb.a2.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: details.join(' | ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const a2Re = body.querySelector('#sbt-a2-retry');
+    if (a2Re) a2Re.addEventListener('click', function () { state.sbtA2Answers = { a2_1: '', a2_2: '', a2_3: '', a2_4: '' }; state.sbtA2Checked = false; renderWorkbook(body, ctx); });
+
+    // A3 events
+    const a3Order = ['a3_1', 'a3_2', 'a3_3', 'a3_4'];
+    body.querySelectorAll('[data-a3-blank]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (state.sbtA3Checked) return;
+        const id = el.getAttribute('data-a3-blank');
+        if (state.sbtA3Active === id && state.sbtA3Answers[id]) state.sbtA3Answers[id] = '';
+        else state.sbtA3Active = id;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-a3-bank]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtA3Checked) return;
+        const w = btn.getAttribute('data-a3-bank');
+        App.Audio.speak(w);
+        state.sbtA3Answers[state.sbtA3Active] = w;
+        const nx = a3Order.find(function (k) { return !state.sbtA3Answers[k]; });
+        if (nx) state.sbtA3Active = nx;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-a3-check').addEventListener('click', function () {
+      let score = 0;
+      wb.a3.items.forEach(function (it) {
+        const v = (state.sbtA3Answers[it.id] || '').trim().toLowerCase();
+        if (it.freeChoice ? v.length > 0 : v === it.answer) score++;
+      });
+      state.sbtA3Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_a3', activityName: 'SBT ' + wb.a3.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: a3Order.map(function (k, i) { return (i + 1) + ':' + (state.sbtA3Answers[k] || 'trống'); }).join(' | ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const a3Re = body.querySelector('#sbt-a3-retry');
+    if (a3Re) a3Re.addEventListener('click', function () { state.sbtA3Answers = { a3_1: '', a3_2: '', a3_3: '', a3_4: '' }; state.sbtA3Active = 'a3_1'; state.sbtA3Checked = false; renderWorkbook(body, ctx); });
+
+    // B1 events
+    body.querySelectorAll('[data-b1-left]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtB1Checked) return;
+        state.sbtB1ActiveLeft = Number(btn.getAttribute('data-b1-left'));
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-b1-right]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtB1Checked) return;
+        App.Audio.playClick();
+        state.sbtB1Answers[state.sbtB1ActiveLeft] = btn.getAttribute('data-b1-right');
+        const nx = [1, 2, 3, 4, 5].find(function (n) { return !state.sbtB1Answers[n]; });
+        if (nx) state.sbtB1ActiveLeft = nx;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-b1-check').addEventListener('click', function () {
+      let score = 0;
+      wb.b1.left.forEach(function (l) { if (state.sbtB1Answers[l.num] === l.answer) score++; });
+      state.sbtB1Checked = true;
+      if (score === 5) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_b1', activityName: 'SBT ' + wb.b1.title,
+        mode: 'Luyện tập', score: score, maxScore: 5, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: wb.b1.left.map(function (l) { return l.num + '->' + (state.sbtB1Answers[l.num] || '?'); }).join(', ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const b1Re = body.querySelector('#sbt-b1-retry');
+    if (b1Re) b1Re.addEventListener('click', function () { state.sbtB1Answers = { 1: '', 2: '', 3: '', 4: '', 5: '' }; state.sbtB1ActiveLeft = 1; state.sbtB1Checked = false; renderWorkbook(body, ctx); });
+
+    // B2 events
+    body.querySelectorAll('[data-b2-pick]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtB2Checked) return;
+        App.Audio.playClick();
+        const parts = btn.getAttribute('data-b2-pick').split(':');
+        state.sbtB2Answers[parts[0]] = parts[1];
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-b2-check').addEventListener('click', function () {
+      let score = 0;
+      wb.b2.items.forEach(function (it) { if (state.sbtB2Answers[it.id] === it.answer) score++; });
+      state.sbtB2Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_b2', activityName: 'SBT ' + wb.b2.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: wb.b2.items.map(function (it) { return it.num + ':' + (state.sbtB2Answers[it.id] || '?'); }).join(', ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const b2Re = body.querySelector('#sbt-b2-retry');
+    if (b2Re) b2Re.addEventListener('click', function () { state.sbtB2Answers = {}; state.sbtB2Checked = false; renderWorkbook(body, ctx); });
+
+    // B3 events
+    body.querySelectorAll('[data-b3-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtB3Checked) return;
+        const id = btn.getAttribute('data-b3-add');
+        const tok = btn.getAttribute('data-tok');
+        App.Audio.speak(tok);
+        state.sbtB3Built[id].push(tok);
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-b3-rem]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtB3Checked) return;
+        const parts = btn.getAttribute('data-b3-rem').split(':');
+        state.sbtB3Built[parts[0]].splice(Number(parts[1]), 1);
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-b3-check').addEventListener('click', function () {
+      let score = 0;
+      wb.b3.items.forEach(function (it) {
+        if (state.sbtB3Built[it.id].join(' ') === it.answer) score++;
+      });
+      state.sbtB3Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_b3', activityName: 'SBT ' + wb.b3.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: wb.b3.items.map(function (it) { return it.num + ': ' + (state.sbtB3Built[it.id].join(' ') || 'trống'); }).join(' | ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const b3Re = body.querySelector('#sbt-b3-retry');
+    if (b3Re) b3Re.addEventListener('click', function () { state.sbtB3Built = { b3_1: [], b3_2: [], b3_3: [], b3_4: [] }; state.sbtB3Checked = false; renderWorkbook(body, ctx); });
+
+    // C1 events
+    body.querySelectorAll('[data-c1-pick]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.getAttribute('data-c1-pick');
+        const opt = btn.getAttribute('data-opt');
+        state.sbtC1Answers[id] = opt;
+        const it = wb.c1.items.find(function (x) { return x.id === id; });
+        if (it && opt === it.answer) {
+          App.Audio.playSuccess();
+          App.Audio.speak(it.spoken);
+        } else {
+          App.Audio.playTryAgain();
+        }
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-c1-done').addEventListener('click', function () {
+      App.Audio.playFanfare();
+      ctx.launchConfetti();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_c1', activityName: 'SBT ' + wb.c1.title,
+        mode: 'Học', score: 2, maxScore: 2, stars: 3, durationSeconds: 30,
+        details: 'Đã luyện nói 2 hội thoại trong SBT Speaking'
+      });
+    });
+
+    // D1 events
+    body.querySelectorAll('[data-d1-left]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtD1Checked) return;
+        state.sbtD1ActiveLeft = Number(btn.getAttribute('data-d1-left'));
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-d1-right]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtD1Checked) return;
+        App.Audio.playClick();
+        state.sbtD1Answers[state.sbtD1ActiveLeft] = btn.getAttribute('data-d1-right');
+        const nx = [1, 2, 3, 4].find(function (n) { return !state.sbtD1Answers[n]; });
+        if (nx) state.sbtD1ActiveLeft = nx;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-d1-check').addEventListener('click', function () {
+      let score = 0;
+      wb.d1.left.forEach(function (l) { if (state.sbtD1Answers[l.num] === l.answer) score++; });
+      state.sbtD1Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_d1', activityName: 'SBT ' + wb.d1.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: wb.d1.left.map(function (l) { return l.num + '->' + (state.sbtD1Answers[l.num] || '?'); }).join(', ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const d1Re = body.querySelector('#sbt-d1-retry');
+    if (d1Re) d1Re.addEventListener('click', function () { state.sbtD1Answers = { 1: '', 2: '', 3: '', 4: '' }; state.sbtD1ActiveLeft = 1; state.sbtD1Checked = false; renderWorkbook(body, ctx); });
+
+    // D2 events
+    const d2Order = ['d2_1', 'd2_2', 'd2_3', 'd2_4'];
+    body.querySelectorAll('[data-d2-blank]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (state.sbtD2Checked) return;
+        const id = el.getAttribute('data-d2-blank');
+        if (state.sbtD2Active === id && state.sbtD2Answers[id]) state.sbtD2Answers[id] = '';
+        else state.sbtD2Active = id;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-d2-bank]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtD2Checked) return;
+        const w = btn.getAttribute('data-d2-bank');
+        App.Audio.speak(w);
+        state.sbtD2Answers[state.sbtD2Active] = w;
+        const nx = d2Order.find(function (k) { return !state.sbtD2Answers[k]; });
+        if (nx) state.sbtD2Active = nx;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-d2-check').addEventListener('click', function () {
+      const exp = { d2_1: 'sister', d2_2: 'years', d2_3: 'brother', d2_4: 'eleven' };
+      let score = 0;
+      d2Order.forEach(function (k) { if ((state.sbtD2Answers[k] || '').toLowerCase() === exp[k]) score++; });
+      state.sbtD2Checked = true;
+      if (score === 4) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_d2', activityName: 'SBT ' + wb.d2.title,
+        mode: 'Luyện tập', score: score, maxScore: 4, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: d2Order.map(function (k, i) { return '(' + (i + 1) + '):' + (state.sbtD2Answers[k] || 'trống'); }).join(' | ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const d2Re = body.querySelector('#sbt-d2-retry');
+    if (d2Re) d2Re.addEventListener('click', function () { state.sbtD2Answers = { d2_1: '', d2_2: '', d2_3: '', d2_4: '' }; state.sbtD2Active = 'd2_1'; state.sbtD2Checked = false; renderWorkbook(body, ctx); });
+
+    // E1 events
+    const e1Order = ['e1_1', 'e1_2', 'e1_3', 'e1_4', 'e1_5', 'e1_6'];
+    body.querySelectorAll('[data-e1-blank]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (state.sbtE1Checked) return;
+        const id = el.getAttribute('data-e1-blank');
+        if (state.sbtE1Active === id && state.sbtE1Answers[id]) state.sbtE1Answers[id] = '';
+        else state.sbtE1Active = id;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelectorAll('[data-e1-bank]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.sbtE1Checked) return;
+        const w = btn.getAttribute('data-e1-bank');
+        App.Audio.speak(w);
+        state.sbtE1Answers[state.sbtE1Active] = w;
+        const nx = e1Order.find(function (k) { return !state.sbtE1Answers[k]; });
+        if (nx) state.sbtE1Active = nx;
+        renderWorkbook(body, ctx);
+      });
+    });
+    body.querySelector('#sbt-e1-check').addEventListener('click', function () {
+      let score = 0;
+      wb.e1.blanks.forEach(function (b) {
+        if ((state.sbtE1Answers[b.id] || '').toLowerCase() === b.answer.toLowerCase()) score++;
+      });
+      state.sbtE1Checked = true;
+      if (score === 6) { App.Audio.playFanfare(); ctx.launchConfetti(); } else App.Audio.playTryAgain();
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_e1', activityName: 'SBT ' + wb.e1.title,
+        mode: 'Luyện tập', score: score, maxScore: 6, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: e1Order.map(function (k, i) { return '(' + (i + 1) + '):' + (state.sbtE1Answers[k] || 'trống'); }).join(' | ')
+      });
+      renderWorkbook(body, ctx);
+    });
+    const e1Re = body.querySelector('#sbt-e1-retry');
+    if (e1Re) e1Re.addEventListener('click', function () { state.sbtE1Answers = { e1_1: '', e1_2: '', e1_3: '', e1_4: '', e1_5: '', e1_6: '' }; state.sbtE1Active = 'e1_1'; state.sbtE1Checked = false; renderWorkbook(body, ctx); });
+
+    // E2 events
+    function syncE2() {
+      state.sbtE2.myName = body.querySelector('#e2-name').value;
+      state.sbtE2.myAge = body.querySelector('#e2-age').value;
+      state.sbtE2.member = body.querySelector('#e2-mem').value;
+      state.sbtE2.memberAge = body.querySelector('#e2-memage').value;
+    }
+    ['#e2-name', '#e2-age', '#e2-mem', '#e2-memage'].forEach(function (s) {
+      body.querySelector(s).addEventListener('input', syncE2);
+      if (s === '#e2-mem') body.querySelector(s).addEventListener('change', function () { syncE2(); renderWorkbook(body, ctx); });
+    });
+    body.querySelector('#sbt-e2-sample').addEventListener('click', function () {
+      state.sbtE2 = Object.assign({}, wb.e2.sample, { myName: App.Sync.getStudentName() });
+      renderWorkbook(body, ctx);
+    });
+    function buildE2Text() {
+      syncE2();
+      const s = state.sbtE2;
+      const pr = (s.member === 'father' || s.member === 'brother') ? 'He' : 'She';
+      return 'I am ' + (s.myName || App.Sync.getStudentName()) + '. I am ' + (s.myAge || 'eight') + ' years old. This is my ' + s.member + '. ' + pr + ' is ' + (s.memberAge || 'twelve') + ' years old.';
+    }
+    body.querySelector('#sbt-e2-speak').addEventListener('click', function () { App.Audio.speak(buildE2Text()); });
+    body.querySelector('#sbt-e2-save').addEventListener('click', function () {
+      syncE2();
+      if (!state.sbtE2.myName.trim() || !state.sbtE2.myAge.trim() || !state.sbtE2.memberAge.trim()) {
+        ctx.showToast('Em hãy điền đủ thông tin (hoặc bấm Điền mẫu) rồi lưu nhé!');
+        App.Audio.playTryAgain();
+        return;
+      }
+      const txt = buildE2Text();
+      App.Audio.playFanfare();
+      ctx.launchConfetti();
+      App.Audio.speak(txt);
+      ctx.recordResult({
+        lesson: 'Sách Bài Tập Unit 11', activityKey: 'u11_sbt_e2', activityName: 'SBT ' + wb.e2.title,
+        mode: 'Luyện tập', score: 3, maxScore: 3, stars: 3, durationSeconds: Math.round((Date.now() - startTime) / 1000),
+        details: txt
       });
     });
   }
