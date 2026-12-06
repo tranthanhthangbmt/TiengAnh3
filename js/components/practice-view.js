@@ -17,11 +17,16 @@
     sbAvailable: [],
     sbChosen: [],
     // Memory match
+    memPairCount: 8,
     memCards: [],
     memFlipped: [],
     memMatched: {},
     memMoves: 0,
+    memCombo: 0,
+    memMaxCombo: 0,
     memLock: false,
+    memPeekUsed: false,
+    memTimerId: null,
     // Mini test
     mtAnswers: {}
   };
@@ -80,9 +85,9 @@
         key: 'u11_prac_memory',
         icon: '🃏',
         bg: '#fce7f3',
-        title: '2. Lật thẻ ghép cặp',
-        desc: 'Tìm 8 cặp từ tiếng Anh – tiếng Việt nhanh tay, nghe phát âm mỗi lần lật thẻ!',
-        badge: '16 thẻ • Trí nhớ'
+        title: '2. Lật thẻ ghép cặp 3D',
+        desc: 'Chọn 8, 12, 16 hoặc 24 ô! Lật thẻ 3D kèm hình minh họa & phát âm chuẩn.',
+        badge: '8–24 ô • Trí nhớ 3D'
       },
       {
         id: 'sentence',
@@ -141,7 +146,7 @@
     ];
 
     let html = '';
-    html += '<div class="card" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;">';
+    html += '<div class="card page-hero-banner" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;">';
     html += '  <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🎮 Chấm bài tức thì • Kết hợp SGK &amp; SBT</span>';
     html += '  <h2 style="margin:6px 0 4px;font-size:26px;font-weight:900;">Khu Luyện Tập Unit 11: My family</h2>';
     html += '  <div style="opacity:0.95;font-weight:700;">8 trò chơi &amp; bài kiểm tra chấm điểm ngay, có giải thích và tự động lưu kết quả lên Google Sheets (giữ nguyên toàn bộ điểm cũ)!</div>';
@@ -192,18 +197,9 @@
     state.finished = false;
     state.mtAnswers = {};
 
+    clearMemoryTimer();
     if (gameId === 'memory') {
-      const pairs = App.UNIT11.practiceGames.matchingPairs;
-      const deck = [];
-      pairs.forEach(function (p) {
-        deck.push({ uid: p.id + '_en', pairId: p.id, text: p.en, kind: 'en' });
-        deck.push({ uid: p.id + '_vn', pairId: p.id, text: p.emoji + ' ' + p.vn, kind: 'vn' });
-      });
-      state.memCards = shuffle(deck);
-      state.memFlipped = [];
-      state.memMatched = {};
-      state.memMoves = 0;
-      state.memLock = false;
+      initMemoryDeck(state.memPairCount || 8);
     } else if (gameId === 'sentence') {
       loadSentenceQuestion(0);
     } else if (gameId === 'scramble') {
@@ -457,74 +453,248 @@
     }
   }
 
-  /* 2: Memory Match */
+  function clearMemoryTimer() {
+    if (state.memTimerId) {
+      clearInterval(state.memTimerId);
+      state.memTimerId = null;
+    }
+  }
+
+  function initMemoryDeck(pairCount) {
+    const allPairs = App.UNIT11.practiceGames.matchingPairs;
+    const count = Math.min(allPairs.length, Math.max(4, pairCount || 8));
+    state.memPairCount = count;
+    const chosen = allPairs.slice(0, count);
+    const deck = [];
+    chosen.forEach(function (p) {
+      deck.push({
+        uid: p.id + '_en',
+        pairId: p.id,
+        kind: 'en',
+        en: p.en,
+        ipa: p.ipa || ''
+      });
+      deck.push({
+        uid: p.id + '_vn',
+        pairId: p.id,
+        kind: 'vn',
+        vn: p.vn,
+        img: p.img || '',
+        badgeNum: p.badgeNum || '',
+        emoji: p.emoji || ''
+      });
+    });
+    state.memCards = shuffle(deck);
+    state.memFlipped = [];
+    state.memMatched = {};
+    state.memMoves = 0;
+    state.memCombo = 0;
+    state.memMaxCombo = 0;
+    state.memLock = false;
+    state.memPeekUsed = false;
+    state.startTime = Date.now();
+    state.finished = false;
+  }
+
+  function formatMmSs(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /* 2: 3D Memory Match */
   function renderMemoryGame(container, ctx) {
-    const totalPairs = App.UNIT11.practiceGames.matchingPairs.length;
+    const totalPairs = state.memPairCount || 8;
     const matchedCount = Object.keys(state.memMatched).length;
+    clearMemoryTimer();
 
     if (state.finished) {
       renderFinishScreen(container, ctx, {
-        title: '🃏 Lật thẻ ghép cặp',
+        title: '🃏 Lật thẻ ghép cặp 3D (' + (totalPairs * 2) + ' ô)',
         score: state.score,
         maxScore: 10
       });
       return;
     }
 
-    let html = '<div class="card">';
-    html += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">';
-    html += '  <button class="btn btn-outline btn-sm" id="prac-back-btn">← Chọn trò chơi khác</button>';
-    html += '  <div style="font-weight:900;font-size:18px;color:#0369a1;">🃏 Lật thẻ ghép cặp</div>';
-    html += '  <div style="display:flex;gap:8px;"><span class="badge badge-green">Đã ghép: ' + matchedCount + '/' + totalPairs + '</span><span class="badge badge-orange">Lượt lật: ' + state.memMoves + '</span></div>';
+    const gridCls = totalPairs === 12 ? 'cols-6' : 'cols-4';
+    const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+    const collapsed = ctx.isHeaderCollapsed && ctx.isHeaderCollapsed();
+
+    let html = '<div class="mem-shell">';
+    html += '<div class="mem-topbar">';
+    html += '  <button class="btn btn-outline btn-sm" id="prac-back-btn">← Trò chơi khác</button>';
+    html += '  <div class="mem-size-group">';
+    html += '    <span style="font-size:13px;font-weight:800;color:#475569;">Số ô:</span>';
+    [4, 6, 8, 12].forEach(function (pairs) {
+      const cardsCount = pairs * 2;
+      html += '<button class="mem-size-btn ' + (totalPairs === pairs ? 'active' : '') + '" data-mem-size="' + pairs + '">' + cardsCount + ' ô</button>';
+    });
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    html += '    <button class="btn btn-soft btn-sm" id="mem-peek-btn"' + (state.memPeekUsed ? ' disabled' : '') + '>👀 Xem nhanh 2s</button>';
+    html += '    <button class="btn btn-orange btn-sm" id="mem-reset-btn">🔀 Chơi lại</button>';
+    if (ctx.toggleHeaderCollapsed) {
+      html += '  <button class="btn btn-outline btn-sm" id="mem-toggle-hdr-btn">' + (collapsed ? '▼ Hiện tiêu đề' : '▲ Thu gọn khung') + '</button>';
+    }
+    html += '  </div>';
     html += '</div>';
 
-    html += '<div class="memory-grid">';
+    html += '<div class="mem-hud">';
+    html += '  <div style="font-weight:900;font-size:17px;color:#0369a1;">🃏 Ghép ' + totalPairs + ' cặp Tiếng Anh – Tiếng Việt</div>';
+    html += '  <div class="mem-stats">';
+    html += '    <span class="mem-stat-pill">🎯 Cặp: <strong id="mem-matched-val">' + matchedCount + '</strong>/' + totalPairs + '</span>';
+    html += '    <span class="mem-stat-pill">🔄 Lượt: <strong id="mem-moves-val">' + state.memMoves + '</strong></span>';
+    html += '    <span class="mem-stat-pill ' + (state.memCombo >= 2 ? 'combo-hot' : '') + '" id="mem-combo-pill">🔥 Combo: <strong id="mem-combo-val">' + state.memCombo + '</strong></span>';
+    html += '    <span class="mem-stat-pill">⏱ <strong id="mem-timer-val">' + formatMmSs(elapsedSec) + '</strong></span>';
+    html += '  </div>';
+    html += '</div>';
+
+    html += '<div class="mem-grid ' + gridCls + '">';
     state.memCards.forEach(function (c, idx) {
       const isMatched = !!state.memMatched[c.pairId];
       const isFlipped = state.memFlipped.indexOf(idx) !== -1;
-      let cls = 'memory-card';
-      if (isMatched) cls += ' matched';
-      else if (isFlipped) cls += ' flipped';
-      html += '<button class="' + cls + '" data-mem-idx="' + idx + '">';
-      if (isMatched || isFlipped) {
-        html += '<span>' + ctx.escapeHtml(c.text) + '</span>';
+      let cls = 'mem3d-card';
+      if (isMatched) cls += ' is-matched';
+      else if (isFlipped) cls += ' is-flipped';
+
+      html += '<button class="' + cls + '" data-mem-idx="' + idx + '" aria-label="Thẻ số ' + (idx + 1) + '">';
+      html += '  <div class="mem3d-inner">';
+      html += '    <div class="mem3d-face mem3d-back">';
+      html += '      <span class="mem3d-back-num">' + (idx + 1) + '</span>';
+      html += '      <span class="mem3d-back-icon">✨</span>';
+      html += '    </div>';
+      html += '    <div class="mem3d-face mem3d-front kind-' + c.kind + '">';
+      if (c.kind === 'en') {
+        html += '    <span class="mem-tag en">🇬🇧 English 🔊</span>';
+        html += '    <div class="mem-en-word">' + ctx.escapeHtml(c.en) + '</div>';
+        if (c.ipa) html += '<div class="mem-ipa">' + ctx.escapeHtml(c.ipa) + '</div>';
       } else {
-        html += '<span>❓</span>';
+        html += '    <span class="mem-tag vn">🇻🇳 Nghĩa</span>';
+        if (c.img) {
+          html += '  <img class="mem-pic" src="' + c.img + '" alt="">';
+        } else if (c.badgeNum) {
+          html += '  <div class="mem-num-badge">' + ctx.escapeHtml(c.badgeNum) + '</div>';
+        } else if (c.emoji) {
+          html += '  <div style="font-size:28px;line-height:1.1;">' + c.emoji + '</div>';
+        }
+        html += '    <div class="mem-vn-text">' + ctx.escapeHtml(c.vn) + '</div>';
       }
+      html += '    </div>';
+      html += '  </div>';
       html += '</button>';
     });
     html += '</div></div>';
     container.innerHTML = html;
 
+    state.memTimerId = setInterval(function () {
+      const el = container.querySelector('#mem-timer-val');
+      if (!el) {
+        clearMemoryTimer();
+        return;
+      }
+      el.textContent = formatMmSs((Date.now() - state.startTime) / 1000);
+    }, 1000);
+
+    function syncHudDom() {
+      const mEl = container.querySelector('#mem-matched-val');
+      const mvEl = container.querySelector('#mem-moves-val');
+      const cbEl = container.querySelector('#mem-combo-val');
+      const cbPill = container.querySelector('#mem-combo-pill');
+      if (mEl) mEl.textContent = String(Object.keys(state.memMatched).length);
+      if (mvEl) mvEl.textContent = String(state.memMoves);
+      if (cbEl) cbEl.textContent = String(state.memCombo);
+      if (cbPill) cbPill.classList.toggle('combo-hot', state.memCombo >= 2);
+    }
+
     container.querySelector('#prac-back-btn').addEventListener('click', function () {
+      clearMemoryTimer();
       state.activeGame = null;
       render(container, ctx);
     });
+
+    container.querySelectorAll('[data-mem-size]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        App.Audio.playClick();
+        initMemoryDeck(Number(btn.getAttribute('data-mem-size')));
+        renderMemoryGame(container, ctx);
+      });
+    });
+
+    container.querySelector('#mem-reset-btn').addEventListener('click', function () {
+      App.Audio.playClick();
+      initMemoryDeck(totalPairs);
+      renderMemoryGame(container, ctx);
+    });
+
+    const toggleHdrBtn = container.querySelector('#mem-toggle-hdr-btn');
+    if (toggleHdrBtn) {
+      toggleHdrBtn.addEventListener('click', function () {
+        App.Audio.playClick();
+        ctx.toggleHeaderCollapsed();
+        toggleHdrBtn.textContent = ctx.isHeaderCollapsed() ? '▼ Hiện tiêu đề' : '▲ Thu gọn khung';
+      });
+    }
+
+    const peekBtn = container.querySelector('#mem-peek-btn');
+    if (peekBtn) {
+      peekBtn.addEventListener('click', function () {
+        if (state.memPeekUsed || state.memLock) return;
+        state.memPeekUsed = true;
+        state.memLock = true;
+        peekBtn.disabled = true;
+        App.Audio.playClick();
+        const cardBtns = container.querySelectorAll('[data-mem-idx]');
+        cardBtns.forEach(function (el) { el.classList.add('is-flipped'); });
+        setTimeout(function () {
+          cardBtns.forEach(function (el) {
+            const i = Number(el.getAttribute('data-mem-idx'));
+            const c = state.memCards[i];
+            if (c && !state.memMatched[c.pairId] && state.memFlipped.indexOf(i) === -1) {
+              el.classList.remove('is-flipped');
+            }
+          });
+          state.memLock = false;
+        }, 2000);
+      });
+    }
 
     container.querySelectorAll('[data-mem-idx]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (state.memLock) return;
         const idx = Number(btn.getAttribute('data-mem-idx'));
         const card = state.memCards[idx];
-        if (state.memMatched[card.pairId] || state.memFlipped.indexOf(idx) !== -1) return;
+        if (!card || state.memMatched[card.pairId] || state.memFlipped.indexOf(idx) !== -1) return;
 
-        if (card.kind === 'en') App.Audio.speak(card.text);
+        if (card.kind === 'en') App.Audio.speak(card.en);
         else App.Audio.playClick();
 
         state.memFlipped.push(idx);
-        renderMemoryGame(container, ctx);
+        btn.classList.add('is-flipped');
 
         if (state.memFlipped.length === 2) {
           state.memMoves++;
-          const c1 = state.memCards[state.memFlipped[0]];
-          const c2 = state.memCards[state.memFlipped[1]];
+          const idx1 = state.memFlipped[0];
+          const idx2 = state.memFlipped[1];
+          const c1 = state.memCards[idx1];
+          const c2 = state.memCards[idx2];
+          const el1 = container.querySelector('[data-mem-idx="' + idx1 + '"]');
+          const el2 = container.querySelector('[data-mem-idx="' + idx2 + '"]');
+
           if (c1.pairId === c2.pairId) {
             state.memMatched[c1.pairId] = true;
             state.memFlipped = [];
+            state.memCombo++;
+            state.memMaxCombo = Math.max(state.memMaxCombo, state.memCombo);
+            if (el1) { el1.classList.remove('is-flipped'); el1.classList.add('is-matched'); }
+            if (el2) { el2.classList.remove('is-flipped'); el2.classList.add('is-matched'); }
+            syncHudDom();
             App.Audio.playSuccess();
+
             if (Object.keys(state.memMatched).length === totalPairs) {
-              const sec = Math.max(5, Math.round((Date.now() - state.startTime) / 1000));
-              const pts = state.memMoves <= 12 ? 10 : (state.memMoves <= 16 ? 9 : (state.memMoves <= 22 ? 8 : 7));
+              clearMemoryTimer();
+              const sec = Math.max(4, Math.round((Date.now() - state.startTime) / 1000));
+              const ratio = state.memMoves / Math.max(1, totalPairs);
+              const pts = ratio <= 1.5 ? 10 : (ratio <= 2.1 ? 9 : (ratio <= 2.9 ? 8 : 7));
               state.score = pts;
               state.finished = true;
               App.Audio.playFanfare();
@@ -537,16 +707,23 @@
                 score: pts,
                 maxScore: 10,
                 durationSeconds: sec,
-                details: 'Ghép xong ' + totalPairs + ' cặp trong ' + state.memMoves + ' lượt (' + sec + 's)'
+                details: 'Chế độ ' + (totalPairs * 2) + ' ô (' + totalPairs + ' cặp) • ' + state.memMoves + ' lượt • Combo x' + state.memMaxCombo + ' (' + sec + 's)'
               });
+              setTimeout(function () {
+                renderMemoryGame(container, ctx);
+              }, 550);
             }
-            renderMemoryGame(container, ctx);
           } else {
             state.memLock = true;
+            state.memCombo = 0;
+            syncHudDom();
+            if (el1) el1.classList.add('is-mismatch');
+            if (el2) el2.classList.add('is-mismatch');
             setTimeout(function () {
+              if (el1) el1.classList.remove('is-flipped', 'is-mismatch');
+              if (el2) el2.classList.remove('is-flipped', 'is-mismatch');
               state.memFlipped = [];
               state.memLock = false;
-              renderMemoryGame(container, ctx);
             }, 850);
           }
         }

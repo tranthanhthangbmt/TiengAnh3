@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="app-header">
+  <header class="app-header" id="app-header">
     <div class="header-inner">
       <div class="brand" id="brand-home-btn" role="button" tabindex="0">
         <div class="brand-badge">E3</div>
@@ -29,6 +29,7 @@
         <button class="pill-btn" id="header-rate-btn" title="Đổi tốc độ đọc">🐇 Đọc chuẩn</button>
         <button class="pill-btn" id="header-sound-btn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
         <button class="pill-btn sync-warn" id="header-sync-pill">🟡 Chưa nối Sheet</button>
+        <button class="pill-btn collapse-toggle-btn" id="header-collapse-btn" title="Thu gọn thanh tiêu đề để mở rộng không gian học">▲ Thu gọn</button>
       </div>
     </div>
 
@@ -41,6 +42,23 @@
       </div>
     </nav>
   </header>
+
+  <!-- Thanh siêu gọn khi ẩn thanh tiêu đề -->
+  <div class="compact-topbar" id="compact-topbar" aria-label="Điều hướng thu gọn">
+    <div class="compact-topbar-inner">
+      <div class="compact-nav-group">
+        <button class="compact-nav-btn active" data-tab="home" title="Chương trình SGK">🏠 <span class="compact-label">SGK</span></button>
+        <button class="compact-nav-btn" data-tab="unit11" title="Học Unit 11">📖 <span class="compact-label">Unit 11</span></button>
+        <button class="compact-nav-btn" data-tab="practice" title="Luyện tập & Chấm điểm">🎮 <span class="compact-label">Luyện tập</span></button>
+        <button class="compact-nav-btn" data-tab="results" title="Kết quả học tập">📊 <span class="compact-label">Kết quả</span></button>
+      </div>
+      <div class="compact-actions">
+        <span class="compact-pill star-pill" id="compact-stars-count">0 ⭐</span>
+        <button class="compact-pill" id="compact-sound-btn" title="Bật/tắt âm thanh">🔊</button>
+        <button class="compact-pill expand-btn" id="header-expand-btn" title="Hiện lại thanh tiêu đề đầy đủ">▼ Hiện thanh tiêu đề</button>
+      </div>
+    </div>
+  </div>
 
   <main class="app-main" id="app-main"></main>
 

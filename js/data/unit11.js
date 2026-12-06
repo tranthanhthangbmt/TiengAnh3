@@ -772,14 +772,18 @@
       ],
 
       matchingPairs: [
-        { id: 'm1', en: 'mother', vn: 'mẹ', emoji: '👩' },
-        { id: 'm2', en: 'father', vn: 'bố', emoji: '👨' },
-        { id: 'm3', en: 'brother', vn: 'anh / em trai', emoji: '👦' },
-        { id: 'm4', en: 'sister', vn: 'chị / em gái', emoji: '👧' },
-        { id: 'm5', en: 'eleven', vn: 'số 11', emoji: '1️⃣1️⃣' },
-        { id: 'm6', en: 'twelve', vn: 'số 12', emoji: '1️⃣2️⃣' },
-        { id: 'm7', en: 'fifteen', vn: 'số 15', emoji: '1️⃣5️⃣' },
-        { id: 'm8', en: 'twenty', vn: 'số 20', emoji: '2️⃣0️⃣' }
+        { id: 'm1', en: 'mother', ipa: '/ˈmʌðə/', vn: 'mẹ', img: 'assets/unit11/l1_act2_mother.png' },
+        { id: 'm2', en: 'father', ipa: '/ˈfɑːðə/', vn: 'bố', img: 'assets/unit11/l1_act2_father.png' },
+        { id: 'm3', en: 'brother', ipa: '/ˈbrʌðə/', vn: 'anh / em trai', img: 'assets/unit11/l1_act2_brother.png' },
+        { id: 'm4', en: 'sister', ipa: '/ˈsɪstə/', vn: 'chị / em gái', img: 'assets/unit11/l1_act2_sister.png' },
+        { id: 'm5', en: 'eleven', ipa: '/ɪˈlevn/', vn: 'số mười một', badgeNum: '11' },
+        { id: 'm6', en: 'twelve', ipa: '/twelv/', vn: 'số mười hai', badgeNum: '12' },
+        { id: 'm7', en: 'fifteen', ipa: '/ˌfɪfˈtiːn/', vn: 'số mười lăm', badgeNum: '15' },
+        { id: 'm8', en: 'twenty', ipa: '/ˈtwenti/', vn: 'số hai mươi', badgeNum: '20' },
+        { id: 'm9', en: 'thirteen', ipa: '/ˌθɜːˈtiːn/', vn: 'số mười ba', badgeNum: '13' },
+        { id: 'm10', en: 'eighteen', ipa: '/ˌeɪˈtiːn/', vn: 'số mười tám', badgeNum: '18' },
+        { id: 'm11', en: 'old', ipa: '/əʊld/', vn: 'tuổi; cũ', emoji: '🎂' },
+        { id: 'm12', en: 'sure', ipa: '/ʃʊə/', vn: 'chắc chắn', emoji: '🤔' }
       ],
 
       sentenceBuilder: [

@@ -5,8 +5,32 @@
 
   const appState = {
     tab: 'home',
-    records: App.Sync.getLocalResults()
+    records: App.Sync.getLocalResults(),
+    headerCollapsed: (function () {
+      try {
+        return localStorage.getItem('tienganh3_header_collapsed_v1') === '1';
+      } catch (e) {
+        return false;
+      }
+    })()
   };
+
+  function applyHeaderCollapse() {
+    const collapsed = Boolean(appState.headerCollapsed);
+    document.body.classList.toggle('header-collapsed', collapsed);
+    const memToggle = document.querySelector('#mem-toggle-hdr-btn');
+    if (memToggle) {
+      memToggle.textContent = collapsed ? '▼ Hiện tiêu đề' : '▲ Thu gọn khung';
+    }
+  }
+
+  function toggleHeaderCollapsed(forceVal) {
+    appState.headerCollapsed = typeof forceVal === 'boolean' ? forceVal : !appState.headerCollapsed;
+    try {
+      localStorage.setItem('tienganh3_header_collapsed_v1', appState.headerCollapsed ? '1' : '0');
+    } catch (e) {}
+    applyHeaderCollapse();
+  }
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -85,9 +109,13 @@
 
   function updateHeaderStatus() {
     const starsEl = document.querySelector('#header-stars-count');
+    const totalStars = appState.records.reduce(function (a, r) { return a + Number(r.stars || 0); }, 0);
     if (starsEl) {
-      const totalStars = appState.records.reduce(function (a, r) { return a + Number(r.stars || 0); }, 0);
       starsEl.textContent = totalStars + ' ⭐';
+    }
+    const compactStarsEl = document.querySelector('#compact-stars-count');
+    if (compactStarsEl) {
+      compactStarsEl.textContent = totalStars + ' ⭐';
     }
 
     const nameEl = document.querySelector('#header-student-name');
@@ -103,9 +131,13 @@
     }
 
     const soundEl = document.querySelector('#header-sound-btn');
+    const muted = App.Audio.isMuted();
     if (soundEl) {
-      const muted = App.Audio.isMuted();
       soundEl.textContent = muted ? '🔇 Đang tắt tiếng' : '🔊 Âm thanh';
+    }
+    const compactSoundEl = document.querySelector('#compact-sound-btn');
+    if (compactSoundEl) {
+      compactSoundEl.textContent = muted ? '🔇' : '🔊';
     }
 
     const rateEl = document.querySelector('#header-rate-btn');
@@ -199,7 +231,7 @@
   function navigate(tabId) {
     App.Audio.stopSpeaking();
     appState.tab = tabId;
-    document.querySelectorAll('.nav-tab').forEach(function (t) {
+    document.querySelectorAll('.nav-tab, .compact-nav-btn').forEach(function (t) {
       t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
     });
     renderCurrentTab();
@@ -218,6 +250,8 @@
       refreshRecords: refreshRecords,
       updateHeaderStatus: updateHeaderStatus,
       openIpadGuideModal: openIpadGuideModal,
+      isHeaderCollapsed: function () { return appState.headerCollapsed; },
+      toggleHeaderCollapsed: toggleHeaderCollapsed,
       navigate: navigate
     };
 
@@ -239,6 +273,7 @@
   }
 
   function init() {
+    applyHeaderCollapse();
     updateHeaderStatus();
 
     document.querySelector('#brand-home-btn').addEventListener('click', function () {
@@ -246,11 +281,26 @@
       navigate('home');
     });
 
-    document.querySelectorAll('.nav-tab').forEach(function (tabBtn) {
+    document.querySelectorAll('.nav-tab, .compact-nav-btn').forEach(function (tabBtn) {
       tabBtn.addEventListener('click', function () {
         App.Audio.playClick();
         navigate(tabBtn.getAttribute('data-tab'));
       });
+    });
+
+    document.querySelector('#header-collapse-btn').addEventListener('click', function () {
+      App.Audio.playClick();
+      toggleHeaderCollapsed(true);
+    });
+
+    document.querySelector('#header-expand-btn').addEventListener('click', function () {
+      App.Audio.playClick();
+      toggleHeaderCollapsed(false);
+    });
+
+    document.querySelector('#compact-sound-btn').addEventListener('click', function () {
+      App.Audio.setMuted(!App.Audio.isMuted());
+      updateHeaderStatus();
     });
 
     document.querySelector('#header-student-btn').addEventListener('click', function () {

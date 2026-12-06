@@ -118,7 +118,7 @@
     const lessons = unit.lessons;
 
     let html = '';
-    html += '<div class="card" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;">';
+    html += '<div class="card page-hero-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;">';
     html += '  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">';
     html += '    <div>';
     html += '      <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">📖 Bám sát SGK &amp; SBT Global Success + Audio gốc</span>';
