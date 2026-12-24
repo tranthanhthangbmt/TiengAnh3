@@ -8,9 +8,9 @@
     activeUnitId: (function () {
       try {
         const saved = localStorage.getItem('tienganh3_active_unit_v1');
-        return saved === 'unit11' || saved === 'unit12' || saved === 'unit13' ? saved : 'unit13';
+        return saved === 'unit11' || saved === 'unit12' || saved === 'unit13' || saved === 'unit14' ? saved : 'unit14';
       } catch (e) {
-        return 'unit13';
+        return 'unit14';
       }
     })(),
     records: App.Sync.getLocalResults(),
@@ -24,7 +24,7 @@
   };
 
   function setActiveUnitId(unitId, shouldRerender) {
-    if (unitId !== 'unit11' && unitId !== 'unit12' && unitId !== 'unit13') return;
+    if (unitId !== 'unit11' && unitId !== 'unit12' && unitId !== 'unit13' && unitId !== 'unit14') return;
     appState.activeUnitId = unitId;
     try {
       localStorage.setItem('tienganh3_active_unit_v1', unitId);
@@ -41,9 +41,10 @@
     const labelMap = {
       unit11: { full: '📖 Học Unit 11: My family', short: 'Unit 11' },
       unit12: { full: '📖 Học Unit 12: Jobs', short: 'Unit 12' },
-      unit13: { full: '📖 Học Unit 13: My house', short: 'Unit 13' }
+      unit13: { full: '📖 Học Unit 13: My house', short: 'Unit 13' },
+      unit14: { full: '📖 Học Unit 14: My bedroom', short: 'Unit 14' }
     };
-    const info = labelMap[appState.activeUnitId] || labelMap.unit13;
+    const info = labelMap[appState.activeUnitId] || labelMap.unit14;
     const mainBtn = document.querySelector('#nav-tab-lesson');
     if (mainBtn) mainBtn.textContent = info.full;
     const compactBtn = document.querySelector('#compact-nav-lesson');
@@ -335,7 +336,7 @@
 
     if (appState.tab === 'home') {
       App.HomeView.render(main, ctx);
-    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12' || appState.tab === 'unit13') {
+    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12' || appState.tab === 'unit13' || appState.tab === 'unit14') {
       App.LessonView.render(main, ctx);
     } else if (appState.tab === 'practice') {
       App.PracticeView.render(main, ctx);

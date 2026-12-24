@@ -68,9 +68,15 @@
             title: 'My bedroom',
             vnTitle: 'Phòng ngủ của tôi',
             page: 24,
-            available: false,
+            available: true,
+            coverImg: 'assets/unit14/l1_act3_bedroom.png',
+            competences: [
+              "Giới thiệu đồ vật trong phòng (There's a ... / There are ... in the room.)",
+              'Miêu tả kích thước & tình trạng đồ vật (The ... is big/small. / The ... are new/old.)'
+            ],
             structures: ["There's / There are ... in the room.", 'The ... is / are ...'],
-            vocabPreview: ['bed', 'desk', 'door', 'window', 'big', 'small', 'new', 'old']
+            vocabPreview: ['bed', 'desk', 'door', 'window', 'bedroom', 'big', 'small', 'new', 'old', 'chair', 'lamp'],
+            phonics: ['oo (room)', 'oo (door)']
           },
           {
             id: 'unit15',

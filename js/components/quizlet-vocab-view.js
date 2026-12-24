@@ -59,6 +59,30 @@
   };
 
   function getUnitDeckConfig() {
+    if (state.activeUnitId === 'unit14' && App.UNIT14) {
+      const vocab14 = App.UNIT14.vocabulary;
+      const cards14 = []
+        .concat(vocab14.things.map(function (v) { return Object.assign({ group: 'Đồ vật & Phòng' }, v); }))
+        .concat(vocab14.adjectives.map(function (v) { return Object.assign({ group: 'Tính từ miêu tả' }, v); }));
+      return {
+        unitId: 'unit14',
+        unitName: 'Unit 14: My bedroom',
+        unitShort: 'Unit 14',
+        heroBadge: '📚 QUIZLET STUDIO • UNIT 14 VOCABULARY',
+        title: 'Học từ vựng Unit 14 chuẩn Quizlet',
+        lessonLabel: 'Từ vựng Quizlet Unit 14',
+        prefix: 'u14_',
+        masteryKey: 'tienganh3_quizlet_u14_v1',
+        bestMatchKey: 'tienganh3_quizlet_best_match_u14_v1',
+        filters: [
+          { id: 'all', label: 'Tất cả (' + cards14.length + ')' },
+          { id: 'Đồ vật & Phòng', label: '🛏️ Đồ vật & Phòng (' + vocab14.things.length + ')' },
+          { id: 'Tính từ miêu tả', label: '📏 Tính từ miêu tả (' + vocab14.adjectives.length + ')' }
+        ],
+        cards: cards14
+      };
+    }
+
     if (state.activeUnitId === 'unit13' && App.UNIT13) {
       const vocab13 = App.UNIT13.vocabulary;
       const cards13 = []

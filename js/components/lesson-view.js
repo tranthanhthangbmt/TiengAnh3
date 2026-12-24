@@ -120,7 +120,8 @@
     html += '  <div class="unit-switcher-pills">';
     html += '    <button class="unit-switch-btn ' + (activeId === 'unit11' ? 'active' : '') + '" data-switch-unit="unit11">📖 Unit 11: My family</button>';
     html += '    <button class="unit-switch-btn ' + (activeId === 'unit12' ? 'active' : '') + '" data-switch-unit="unit12">💼 Unit 12: Jobs</button>';
-    html += '    <button class="unit-switch-btn ' + (activeId === 'unit13' ? 'active' : '') + '" data-switch-unit="unit13">🏠 Unit 13: My house <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit13' ? 'active' : '') + '" data-switch-unit="unit13">🏠 Unit 13: My house</button>';
+    html += '    <button class="unit-switch-btn ' + (activeId === 'unit14' ? 'active' : '') + '" data-switch-unit="unit14">🛏️ Unit 14: My bedroom <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
     html += '  </div>';
     html += '</div>';
     return html;
@@ -128,6 +129,13 @@
 
   function render(container, ctx) {
     const activeId = (ctx && ctx.getActiveUnitId && ctx.getActiveUnitId()) || 'unit11';
+    if (activeId === 'unit14' && App.Unit14LessonView) {
+      if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
+        App.QuizletVocabView.stopTimers();
+      }
+      App.Unit14LessonView.render(container, ctx, renderUnitSwitcherBar(ctx));
+      return;
+    }
     if (activeId === 'unit12' && App.Unit12LessonView) {
       if (App.QuizletVocabView && App.QuizletVocabView.stopTimers) {
         App.QuizletVocabView.stopTimers();

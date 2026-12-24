@@ -38,6 +38,30 @@
 
   function getUnitCfg(ctx) {
     const uid = getActiveUnitId(ctx);
+    if (uid === 'unit14') {
+      return {
+        uid: 'unit14',
+        unitName: 'Unit 14: My bedroom',
+        lessonLabel: 'Luyện tập Unit 14',
+        sbtLessonLabel: 'Sách Bài Tập Unit 14',
+        testLessonLabel: 'Kiểm tra Unit 14',
+        prefix: 'u14_',
+        data: App.UNIT14,
+        slot4Id: 'bedrooms',
+        slot4Icon: '🛏️',
+        slot4Title: '4. Khám phá phòng ngủ & Miêu tả big / small',
+        slot4Desc: 'Nhìn ảnh phân biệt đồ vật (bed, desk, door, window, lamp) và tính từ big/small, new/old.',
+        slot4Badge: '10 câu • Phòng ngủ',
+        slot4QuizTitle: '🛏️ Khám phá phòng ngủ & Miêu tả',
+        slot4ActivityName: 'Luyện tập: Phòng ngủ & Tính từ Unit 14',
+        slot4Key: 'u14_prac_bedrooms',
+        listeningDesc: '8 câu nghe giọng đọc tiếng Anh về đồ vật và miêu tả phòng ngủ Unit 14.',
+        grammarDesc: "Phân biệt There's / There are, It's / They're, The ... is/are và ngữ âm oo (room / door).",
+        sbtDesc: '10 câu chọn lọc từ Sách Bài Tập Unit 14 (Tr. 64–67) kèm đáp án & giải thích.',
+        scrambleDesc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn 8 từ vựng phòng ngủ Unit 14!',
+        heroDesc: '8 trò chơi & bài kiểm tra Unit 14 (My bedroom) chấm điểm ngay, giữ nguyên toàn bộ kết quả cũ!'
+      };
+    }
     if (uid === 'unit13') {
       return {
         uid: 'unit13',
@@ -237,7 +261,8 @@
     html += '  <div class="unit-switcher-pills">';
     html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit11' ? 'active' : '') + '" data-prac-unit="unit11">📖 Unit 11: My family</button>';
     html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit12' ? 'active' : '') + '" data-prac-unit="unit12">💼 Unit 12: Jobs</button>';
-    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit13' ? 'active' : '') + '" data-prac-unit="unit13">🏠 Unit 13: My house <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit13' ? 'active' : '') + '" data-prac-unit="unit13">🏠 Unit 13: My house</button>';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit14' ? 'active' : '') + '" data-prac-unit="unit14">🛏️ Unit 14: My bedroom <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
     html += '  </div>';
     html += '</div>';
 
@@ -426,6 +451,12 @@
         activityName: uc.slot4ActivityName,
         items: pg.houseChallenge || []
       },
+      bedrooms: {
+        title: uc.slot4QuizTitle,
+        key: uc.slot4Key,
+        activityName: uc.slot4ActivityName,
+        items: pg.bedroomChallenge || []
+      },
       grammar: {
         title: '✨ Cao thủ Ngữ pháp & Ngữ âm',
         key: uc.prefix + 'prac_grammar',
@@ -475,7 +506,7 @@
     html += '</div>';
 
     html += '<div class="option-grid">';
-    const opts = (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
+    const opts = (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
       ? item.options.map(function (o) { return { key: o, label: o }; })
       : item.options;
 
@@ -531,7 +562,7 @@
         } else {
           App.Audio.playTryAgain();
         }
-        if (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses') {
+        if (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms') {
           App.Audio.speak(item.answer);
         }
         state.history.push({
