@@ -38,6 +38,30 @@
 
   function getUnitCfg(ctx) {
     const uid = getActiveUnitId(ctx);
+    if (uid === 'unit15') {
+      return {
+        uid: 'unit15',
+        unitName: 'Unit 15: At the dining table',
+        lessonLabel: 'Luyện tập Unit 15',
+        sbtLessonLabel: 'Sách Bài Tập Unit 15',
+        testLessonLabel: 'Kiểm tra Unit 15',
+        prefix: 'u15_',
+        data: App.UNIT15,
+        slot4Id: 'dining',
+        slot4Icon: '🍽️',
+        slot4Title: '4. Khám phá bàn ăn & Đồ ăn / Đồ uống',
+        slot4Desc: 'Nhìn ảnh phân biệt Food (rice, beans, fish, meat, bread, chicken, eggs) và Drinks (juice, milk, water).',
+        slot4Badge: '10 câu • Bàn ăn',
+        slot4QuizTitle: '🍽️ Khám phá bàn ăn & Món ăn',
+        slot4ActivityName: 'Luyện tập: Đồ ăn & Đồ uống Unit 15',
+        slot4Key: 'u15_prac_dining',
+        listeningDesc: '8 câu nghe giọng đọc tiếng Anh về mời và gọi món ăn/đồ uống Unit 15.',
+        grammarDesc: "Phân biệt Would you like some ...?, What would you like to eat/drink? và ngữ âm ea (bread / meat).",
+        sbtDesc: '10 câu chọn lọc từ Sách Bài Tập Unit 15 (Tr. 68–71) kèm đáp án & giải thích.',
+        scrambleDesc: 'Chạm từng chữ cái bị xáo trộn để đánh vần chuẩn 8 từ vựng bàn ăn Unit 15!',
+        heroDesc: '8 trò chơi & bài kiểm tra Unit 15 (At the dining table) chấm điểm ngay, giữ nguyên toàn bộ kết quả cũ!'
+      };
+    }
     if (uid === 'unit14') {
       return {
         uid: 'unit14',
@@ -262,7 +286,8 @@
     html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit11' ? 'active' : '') + '" data-prac-unit="unit11">📖 Unit 11: My family</button>';
     html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit12' ? 'active' : '') + '" data-prac-unit="unit12">💼 Unit 12: Jobs</button>';
     html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit13' ? 'active' : '') + '" data-prac-unit="unit13">🏠 Unit 13: My house</button>';
-    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit14' ? 'active' : '') + '" data-prac-unit="unit14">🛏️ Unit 14: My bedroom <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit14' ? 'active' : '') + '" data-prac-unit="unit14">🛏️ Unit 14: My bedroom</button>';
+    html += '    <button class="unit-switch-btn ' + (uc.uid === 'unit15' ? 'active' : '') + '" data-prac-unit="unit15">🍽️ Unit 15: At the dining table <span class="badge badge-green" style="font-size:11px;padding:1px 6px;">Mới</span></button>';
     html += '  </div>';
     html += '</div>';
 
@@ -457,6 +482,12 @@
         activityName: uc.slot4ActivityName,
         items: pg.bedroomChallenge || []
       },
+      dining: {
+        title: uc.slot4QuizTitle,
+        key: uc.slot4Key,
+        activityName: uc.slot4ActivityName,
+        items: pg.diningChallenge || []
+      },
       grammar: {
         title: '✨ Cao thủ Ngữ pháp & Ngữ âm',
         key: uc.prefix + 'prac_grammar',
@@ -506,7 +537,7 @@
     html += '</div>';
 
     html += '<div class="option-grid">';
-    const opts = (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
+    const opts = (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms' || state.activeGame === 'dining' || state.activeGame === 'grammar' || state.activeGame === 'sbtmix')
       ? item.options.map(function (o) { return { key: o, label: o }; })
       : item.options;
 
@@ -562,7 +593,7 @@
         } else {
           App.Audio.playTryAgain();
         }
-        if (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms') {
+        if (state.activeGame === 'numbers' || state.activeGame === 'jobs' || state.activeGame === 'houses' || state.activeGame === 'bedrooms' || state.activeGame === 'dining') {
           App.Audio.speak(item.answer);
         }
         state.history.push({

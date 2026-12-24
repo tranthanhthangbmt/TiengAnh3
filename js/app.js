@@ -8,9 +8,9 @@
     activeUnitId: (function () {
       try {
         const saved = localStorage.getItem('tienganh3_active_unit_v1');
-        return saved === 'unit11' || saved === 'unit12' || saved === 'unit13' || saved === 'unit14' ? saved : 'unit14';
+        return saved === 'unit11' || saved === 'unit12' || saved === 'unit13' || saved === 'unit14' || saved === 'unit15' ? saved : 'unit15';
       } catch (e) {
-        return 'unit14';
+        return 'unit15';
       }
     })(),
     records: App.Sync.getLocalResults(),
@@ -24,7 +24,7 @@
   };
 
   function setActiveUnitId(unitId, shouldRerender) {
-    if (unitId !== 'unit11' && unitId !== 'unit12' && unitId !== 'unit13' && unitId !== 'unit14') return;
+    if (unitId !== 'unit11' && unitId !== 'unit12' && unitId !== 'unit13' && unitId !== 'unit14' && unitId !== 'unit15') return;
     appState.activeUnitId = unitId;
     try {
       localStorage.setItem('tienganh3_active_unit_v1', unitId);
@@ -42,9 +42,10 @@
       unit11: { full: '📖 Học Unit 11: My family', short: 'Unit 11' },
       unit12: { full: '📖 Học Unit 12: Jobs', short: 'Unit 12' },
       unit13: { full: '📖 Học Unit 13: My house', short: 'Unit 13' },
-      unit14: { full: '📖 Học Unit 14: My bedroom', short: 'Unit 14' }
+      unit14: { full: '📖 Học Unit 14: My bedroom', short: 'Unit 14' },
+      unit15: { full: '📖 Học Unit 15: At the dining table', short: 'Unit 15' }
     };
-    const info = labelMap[appState.activeUnitId] || labelMap.unit14;
+    const info = labelMap[appState.activeUnitId] || labelMap.unit15;
     const mainBtn = document.querySelector('#nav-tab-lesson');
     if (mainBtn) mainBtn.textContent = info.full;
     const compactBtn = document.querySelector('#compact-nav-lesson');
@@ -336,7 +337,7 @@
 
     if (appState.tab === 'home') {
       App.HomeView.render(main, ctx);
-    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12' || appState.tab === 'unit13' || appState.tab === 'unit14') {
+    } else if (appState.tab === 'lesson' || appState.tab === 'unit11' || appState.tab === 'unit12' || appState.tab === 'unit13' || appState.tab === 'unit14' || appState.tab === 'unit15') {
       App.LessonView.render(main, ctx);
     } else if (appState.tab === 'practice') {
       App.PracticeView.render(main, ctx);

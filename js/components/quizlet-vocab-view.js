@@ -59,6 +59,30 @@
   };
 
   function getUnitDeckConfig() {
+    if (state.activeUnitId === 'unit15' && App.UNIT15) {
+      const vocab15 = App.UNIT15.vocabulary;
+      const cards15 = []
+        .concat(vocab15.food.map(function (v) { return Object.assign({ group: 'Đồ ăn (Food)' }, v); }))
+        .concat(vocab15.drinks.map(function (v) { return Object.assign({ group: 'Đồ uống & Bàn ăn' }, v); }));
+      return {
+        unitId: 'unit15',
+        unitName: 'Unit 15: At the dining table',
+        unitShort: 'Unit 15',
+        heroBadge: '📚 QUIZLET STUDIO • UNIT 15 VOCABULARY',
+        title: 'Học từ vựng Unit 15 chuẩn Quizlet',
+        lessonLabel: 'Từ vựng Quizlet Unit 15',
+        prefix: 'u15_',
+        masteryKey: 'tienganh3_quizlet_u15_v1',
+        bestMatchKey: 'tienganh3_quizlet_best_match_u15_v1',
+        filters: [
+          { id: 'all', label: 'Tất cả (' + cards15.length + ')' },
+          { id: 'Đồ ăn (Food)', label: '🍽️ Đồ ăn (' + vocab15.food.length + ')' },
+          { id: 'Đồ uống & Bàn ăn', label: '🧃 Đồ uống & Bàn ăn (' + vocab15.drinks.length + ')' }
+        ],
+        cards: cards15
+      };
+    }
+
     if (state.activeUnitId === 'unit14' && App.UNIT14) {
       const vocab14 = App.UNIT14.vocabulary;
       const cards14 = []

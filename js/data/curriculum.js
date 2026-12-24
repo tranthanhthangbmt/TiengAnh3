@@ -84,9 +84,15 @@
             title: 'At the dining table',
             vnTitle: 'Tại bàn ăn',
             page: 30,
-            available: false,
+            available: true,
+            coverImg: 'assets/unit15/l1_act3_dining.png',
+            competences: [
+              'Mời đồ ăn / đồ uống lịch sự (Would you like some ...? – Yes, please. / No, thanks.)',
+              "Hỏi và trả lời về món ăn / đồ uống yêu thích (What would you like to eat / drink? – I'd like some ..., please.)"
+            ],
             structures: ['Would you like some ...?', 'What would you like to eat / drink?'],
-            vocabPreview: ['bean', 'bread', 'chicken', 'egg', 'fish', 'juice', 'meat', 'milk', 'rice', 'water']
+            vocabPreview: ['beans', 'bread', 'chicken', 'eggs', 'fish', 'juice', 'meat', 'milk', 'rice', 'water'],
+            phonics: ['ea (bread)', 'ea (meat)']
           },
           {
             id: 'review3',
